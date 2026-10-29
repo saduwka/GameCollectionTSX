@@ -37,8 +37,7 @@ import EveningFacts from "./EveningFacts";
 
 import { searchGameDeals, getStoreName, fetchCheapSharkStores } from "../../services/stores/cheapSharkService";
 import { getGameMedia } from "../../services/media/youtubeService";
-import { fetchGames } from "../../services/games/fetchGames";
-import { isSafeCandidate, MIN_RATINGS } from "../../services/recommendations/safeCandidate";
+import { fetchSuggestedGames } from "../../services/games/fetchGames";
 import { esrbKey, formatRelease, localizedGenre, localizedTag } from "../../seo/labels";
 import LoginButton from "../../components/LoginButton/LoginButton";
 import styles from './GamePage.module.scss';
@@ -119,14 +118,15 @@ const GamePage: React.FC = () => {
   });
 
   const { data: similarGames = [], isFetched: similarFetched, isError: similarFailed } = useQuery({
-    queryKey: ["similar", gameDetails?.id, gameDetails?.primaryGenre?.slug],
-    queryFn: async () => {
-      const page = await fetchGames(1, "-added", undefined, gameDetails!.primaryGenre!.slug);
-      return page.games
-        .filter((game) => game.id !== gameDetails!.id && isSafeCandidate(game, { minRatings: MIN_RATINGS }))
-        .slice(0, 8);
-    },
-    enabled: Boolean(gameDetails?.primaryGenre?.slug),
+    queryKey: ["similar", gameDetails?.id],
+    queryFn: () =>
+      fetchSuggestedGames({
+        id: gameDetails!.id,
+        primaryGenreSlug: gameDetails!.primaryGenre?.slug,
+        tags: gameDetails!.tags,
+        developers: gameDetails!.developers,
+      }),
+    enabled: Boolean(gameDetails?.id),
     retry: false,
   });
   const [similarWaited, setSimilarWaited] = useState(false);
@@ -805,7 +805,7 @@ const GamePage: React.FC = () => {
             </details>
           )}
 
-          {youtubeMedia.ost.length > 0 && (
+          {(youtubeLoading || youtubeMedia.ost.length > 0) && (
           <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
             <summary>{t('game_page.details.soundtracks')}</summary>
           <YouTubeSection 
@@ -816,7 +816,7 @@ const GamePage: React.FC = () => {
           </details>
           )}
 
-          {youtubeMedia.reviews.length > 0 && (
+          {(youtubeLoading || youtubeMedia.reviews.length > 0) && (
           <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
             <summary>{t('game_page.details.reviews')}</summary>
           <YouTubeSection 

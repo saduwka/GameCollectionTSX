@@ -3,7 +3,10 @@ import axios from "axios";
 import en from "../../locales/en/translation.json";
 import ru from "../../locales/ru/translation.json";
 
-const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY;
+const RAW_API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY as string | undefined;
+/** Treat missing / .env placeholders as unset so local/prod don't silently get empty results. */
+const API_KEY =
+  RAW_API_KEY && !/^your[_-]?/i.test(RAW_API_KEY.trim()) ? RAW_API_KEY.trim() : undefined;
 const BASE_URL = "https://www.googleapis.com/youtube/v3/search";
 
 export interface YouTubeVideo {

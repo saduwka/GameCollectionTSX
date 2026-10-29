@@ -78,12 +78,35 @@
    ```
    Боевой адрес Worker (`https://playhub-rawg.<аккаунт>.workers.dev`) подставляется в `VITE_RAWG_PROXY_URL` после `npx wrangler login`, `npx wrangler secret put RAWG_API_KEY` и `npx wrangler deploy`. Правила Firestore выкладываются отдельно: `firebase deploy --only firestore:rules`.
 
-5. **Выложите сайт с пререндером:**
+5. **Выложите сайт с пререндером (локально):**
    ```bash
    npm run build:seo
    firebase deploy --only hosting
    ```
    `build:seo` собирает `dist`, прогоняет пререндер и пишет `sitemap-index.xml`. В `robots.txt` одна строка `Sitemap:` на этот индекс. Карту не нужно заново отправлять в Search Console при каждом деплое. Пререндер игр ограничен 300 адресами и останавливает новые карточки, если прогон игр идёт дольше 9 минут. Фактическое число смотри в строке `prerendered N urls`.
+
+---
+
+## CI/CD (GitHub Actions)
+
+Один pipeline (как stages в GitLab): `check` → `test` → `build` → `deploy`.
+
+| Событие | Что происходит |
+|---|---|
+| Pull request | check → test → build (без деплоя) |
+| Push в `main` | то же + **deploy** Hosting быстрым `npm run build` (без prerender) |
+| Actions → **Pipeline** → Run workflow с **seo = true** | check → test → **build_seo** → **deploy_seo** (~15+ мин) |
+
+Hotfix-фичи достаточно запушить в `main`. Полный SEO-каталог — вручную через Run workflow.
+
+### Secrets (Settings → Secrets and variables → Actions)
+
+- `FIREBASE_TOKEN` — из `firebase login:ci`
+- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`
+- `VITE_RAWG_PROXY_URL`, `VITE_YOUTUBE_API_KEY`, `VITE_GA_MEASUREMENT_ID`
+- опционально `VITE_SITE_URL`
+
+После добавления secrets следующий push в `main` задеплоит Hosting автоматически.
 
 ---
 

@@ -12,6 +12,7 @@ const ORIGIN = "https://playhub-rawg.example.workers.dev";
 describe("rawg proxy", () => {
   it("allows the paths the app calls and rejects the rest", () => {
     assert.equal(isAllowedPath("/games/3498/stores"), true);
+    assert.equal(isAllowedPath("/games/3498/suggested"), true);
     assert.equal(isAllowedPath("/platforms/lists/parents"), true);
     assert.equal(isAllowedPath("/games/3498"), true);
     assert.equal(isAllowedPath("/genres"), true);

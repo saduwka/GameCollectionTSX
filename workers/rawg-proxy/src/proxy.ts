@@ -3,7 +3,7 @@ export const RAWG_BASE = "https://api.rawg.io/api";
 const PATH_ALLOW = [
   /^\/games$/,
   /^\/games\/\d+$/,
-  /^\/games\/\d+\/(screenshots|movies|additions|game-series|stores)$/,
+  /^\/games\/\d+\/(screenshots|movies|additions|game-series|stores|suggested)$/,
   /^\/platforms$/,
   /^\/platforms\/\d+$/,
   /^\/platforms\/lists\/parents$/,
@@ -18,7 +18,7 @@ const LIST_PATHS = [
   /^\/genres$/,
   /^\/tags$/,
   /^\/platforms\/lists\/parents$/,
-  /^\/games\/\d+\/(screenshots|movies|additions|game-series|stores)$/,
+  /^\/games\/\d+\/(screenshots|movies|additions|game-series|stores|suggested)$/,
 ];
 
 const PARAM_ALLOW = new Set([

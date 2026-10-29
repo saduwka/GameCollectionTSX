@@ -1,6 +1,83 @@
 import apiClient from "../apiClient";
 import type { RawGame, Game, FetchGamesResponse } from "../../types/game";
 import { normalizeGame } from "./normalizeGame";
+import { BLOCKED_TAGS, isSafeCandidate, MIN_RATINGS } from "../recommendations/safeCandidate";
+
+/** Platform/Steam plumbing tags that do not describe what the game feels like. */
+const GENERIC_TAGS = new Set([
+  "singleplayer",
+  "multiplayer",
+  "co-op",
+  "cooperative",
+  "online-co-op",
+  "local-multiplayer",
+  "split-screen",
+  "steam-achievements",
+  "steam-cloud",
+  "steam-trading-cards",
+  "steam-workshop",
+  "full-controller-support",
+  "partial-controller-support",
+  "controller",
+  "remote-play-together",
+  "cross-platform-multiplayer",
+  "atmospheric",
+  "great-soundtrack",
+  "rpg",
+  "first-person",
+  "third-person",
+  "funny",
+  "comedy",
+  "classic",
+]);
+
+/** Prefer these when present — they describe the play feel better than vague tags. */
+const PRIORITY_TAGS = [
+  "open-world",
+  "sandbox",
+  "sci-fi",
+  "story-rich",
+  "horror",
+  "stealth",
+  "roguelike",
+  "roguelite",
+  "souls-like",
+  "metroidvania",
+  "survival",
+  "crafting",
+  "cyberpunk",
+  "post-apocalyptic",
+  "detective",
+  "pixel-graphics",
+  "2d",
+  "pixel-art",
+];
+
+const pickSimilar = (games: Game[], excludeId: number, limit = 8): Game[] =>
+  games
+    .filter((game) => game.id !== excludeId && isSafeCandidate(game, { minRatings: MIN_RATINGS }))
+    .slice(0, limit);
+
+const distinctiveTagSlug = (
+  tags?: { slug?: string; language?: string }[],
+): string | undefined => {
+  const eng = (tags ?? []).filter(
+    (tag) =>
+      tag.slug &&
+      (!tag.language || tag.language === "eng") &&
+      !GENERIC_TAGS.has(tag.slug) &&
+      !BLOCKED_TAGS.has(tag.slug),
+  );
+  const priority = PRIORITY_TAGS.find((slug) => eng.some((tag) => tag.slug === slug));
+  return priority ?? eng[0]?.slug;
+};
+
+export type SimilarGameSource = {
+  id: number;
+  primaryGenreSlug?: string;
+  tags?: { slug?: string; language?: string }[];
+  developers?: { id: number }[];
+};
 
 export const fetchGames = async (
   page = 1,
@@ -47,6 +124,47 @@ export const fetchGames = async (
     prevPageUrl: data.previous,
     count: data.count,
   };
+};
+
+/**
+ * Prefer RAWG /suggested (Business plan). On free keys that route is 401,
+ * so fall back to a distinctive tag, then developer, then genre top.
+ */
+export const fetchSuggestedGames = async (source: SimilarGameSource): Promise<Game[]> => {
+  const { id: gameId, primaryGenreSlug, tags, developers } = source;
+
+  try {
+    const { data } = await apiClient.get<{ results: RawGame[] }>(`/games/${gameId}/suggested`, {
+      params: { page_size: 20 },
+    });
+    const suggested = pickSimilar(
+      (data.results || [])
+        .filter((raw) => /\p{L}/u.test(raw.name))
+        .map(normalizeGame),
+      gameId,
+    );
+    if (suggested.length > 0) return suggested;
+  } catch {
+    // Free RAWG keys get 401 on /suggested — continue with free-tier affinity.
+  }
+
+  const tagSlug = distinctiveTagSlug(tags);
+  if (tagSlug) {
+    const page = await fetchGames(1, "-rating", undefined, undefined, undefined, undefined, tagSlug);
+    const byTag = pickSimilar(page.games, gameId);
+    if (byTag.length > 0) return byTag;
+  }
+
+  const developerId = developers?.[0]?.id;
+  if (developerId) {
+    const page = await fetchGames(1, "-rating", undefined, undefined, undefined, String(developerId));
+    const byDev = pickSimilar(page.games, gameId);
+    if (byDev.length > 0) return byDev;
+  }
+
+  if (!primaryGenreSlug) return [];
+  const page = await fetchGames(1, "-added", undefined, primaryGenreSlug);
+  return pickSimilar(page.games, gameId);
 };
 
 export const fetchRandomGame = async (filters: { year?: string; genre?: string; platform?: string }): Promise<Game | null> => {

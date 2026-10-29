@@ -45,16 +45,18 @@
       { "source": "/collection", "destination": "/spa.html" },
       { "source": "/collection/**", "destination": "/spa.html" },
       { "source": "/profile", "destination": "/spa.html" },
+      { "source": "/about", "destination": "/spa.html" },
+      { "source": "/faq", "destination": "/spa.html" },
+      { "source": "/games", "destination": "/spa.html" },
+      { "source": "/games/**", "destination": "/spa.html" },
+      { "source": "/platforms", "destination": "/spa.html" },
+      { "source": "/platforms/**", "destination": "/spa.html" },
+      { "source": "/genre/**", "destination": "/spa.html" },
+      { "source": "/collections/**", "destination": "/spa.html" },
+      { "source": "/platform/**", "destination": "/spa.html" },
       { "source": "/game/**", "destination": "/spa.html" },
-      { "source": "/ru/search", "destination": "/spa.html" },
-      { "source": "/ru/search/**", "destination": "/spa.html" },
-      { "source": "/ru/match", "destination": "/spa.html" },
-      { "source": "/ru/me", "destination": "/spa.html" },
-      { "source": "/ru/compare", "destination": "/spa.html" },
-      { "source": "/ru/collection", "destination": "/spa.html" },
-      { "source": "/ru/collection/**", "destination": "/spa.html" },
-      { "source": "/ru/profile", "destination": "/spa.html" },
-      { "source": "/ru/game/**", "destination": "/spa.html" }
+      { "source": "/ru", "destination": "/spa.html" },
+      { "source": "/ru/**", "destination": "/spa.html" }
     ]
   }
 }
