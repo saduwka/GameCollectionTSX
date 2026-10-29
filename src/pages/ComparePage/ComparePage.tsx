@@ -18,7 +18,8 @@ interface AttributeRow {
 }
 
 const formatRating = (rating: number): string => (rating ? rating.toFixed(2) : "—");
-const formatPlaytime = (hours?: number): string => (hours ? `${hours} ч` : "—");
+const formatPlaytime = (hours: number | undefined, label: (n: number) => string): string =>
+  hours ? label(hours) : "—";
 const formatYear = (released: string): string => {
   if (!released || released === "Unknown") return "—";
   const year = released.split("-")[0];
@@ -53,7 +54,11 @@ const ComparePage: React.FC = () => {
     { label: t('compare.year'), getValue: (g) => formatYear(g.released) },
     { label: t('compare.rating_rawg'), getValue: (g) => formatRating(g.rating), highlight: "max" },
     { label: "Metacritic", getValue: (g) => formatMetacritic(g.metacritic), highlight: "max" },
-    { label: t('compare.playtime_avg'), getValue: (g) => formatPlaytime(g.playtime), highlight: "min" },
+    {
+      label: t("compare.playtime_avg"),
+      getValue: (g) => formatPlaytime(g.playtime, (hours) => t("compare.hours", { hours })),
+      highlight: "min",
+    },
     { label: t('compare.genres'), getValue: (g) => formatList(g.genres) },
     { label: t('compare.platforms'), getValue: (g) => formatList((g.platforms || []).map((p) => p.platform.name)) },
     { label: t('compare.developers'), getValue: (g) => formatList((g.developers || []).map((d) => d.name)) },

@@ -66,6 +66,14 @@ describe("firestore rules", () => {
       steamId: "123",
     }));
     await assertSucceeds(setDoc(doc(alice.firestore(), "public_profiles", "alice"), profile(true)));
+    await assertSucceeds(setDoc(doc(alice.firestore(), "public_profiles", "alice"), {
+      ...profile(true),
+      favoriteGameIds: [1, 2, 3, 4],
+    }));
+    await assertFails(setDoc(doc(alice.firestore(), "public_profiles", "alice"), {
+      ...profile(true),
+      favoriteGameIds: [1, 2, 3, 4, 5],
+    }));
     await assertSucceeds(setDoc(doc(alice.firestore(), "user_collections", "alice", "games", "1"), {
       name: "Public game",
       addedAt: 1,
@@ -78,6 +86,57 @@ describe("firestore rules", () => {
     await assertFails(getDocs(collection(guest.firestore(), "public_profiles")));
     await assertFails(updateDoc(doc(bob.firestore(), "public_profiles", "alice"), { isPublic: false }));
     await assertFails(updateDoc(doc(bob.firestore(), "user_collections", "alice", "games", "1"), { name: "Hijack" }));
+  });
+
+  it("allows owner to write plays and public profile to read them", async () => {
+    await testEnv.clearFirestore();
+    const alice = testEnv.authenticatedContext("alice");
+    await assertSucceeds(setDoc(doc(alice.firestore(), "public_profiles", "alice"), profile(true)));
+    await assertSucceeds(
+      setDoc(doc(alice.firestore(), "user_collections", "alice", "plays", "p1"), {
+        id: "p1",
+        gameId: 1,
+        playedAt: "2026-10-28T20:00:00.000Z",
+        source: "ticket",
+        createdAt: "2026-10-28T20:00:00.000Z",
+      }),
+    );
+
+    const guest = testEnv.unauthenticatedContext();
+    const bob = testEnv.authenticatedContext("bob");
+
+    // owner can read own plays
+    await assertSucceeds(getDoc(doc(alice.firestore(), "user_collections", "alice", "plays", "p1")));
+    // public profile: others can read plays
+    await assertSucceeds(getDoc(doc(guest.firestore(), "user_collections", "alice", "plays", "p1")));
+    await assertSucceeds(getDoc(doc(bob.firestore(), "user_collections", "alice", "plays", "p1")));
+    // only owner can write
+    await assertFails(
+      setDoc(doc(bob.firestore(), "user_collections", "alice", "plays", "p2"), {
+        id: "p2",
+        gameId: 2,
+        playedAt: "2026-10-28T21:00:00.000Z",
+        source: "manual",
+        createdAt: "2026-10-28T21:00:00.000Z",
+      }),
+    );
+  });
+
+  it("hides plays when profile is private", async () => {
+    await testEnv.clearFirestore();
+    const alice = testEnv.authenticatedContext("alice");
+    await assertSucceeds(setDoc(doc(alice.firestore(), "public_profiles", "alice"), profile(false)));
+    await assertSucceeds(
+      setDoc(doc(alice.firestore(), "user_collections", "alice", "plays", "p1"), {
+        id: "p1",
+        gameId: 1,
+        playedAt: "2026-10-28T20:00:00.000Z",
+        source: "ticket",
+        createdAt: "2026-10-28T20:00:00.000Z",
+      }),
+    );
+    const guest = testEnv.unauthenticatedContext();
+    await assertFails(getDoc(doc(guest.firestore(), "user_collections", "alice", "plays", "p1")));
   });
 
   it("treats a missing profile and a missing isPublic flag as private", async () => {

@@ -19,7 +19,6 @@ import type { Game } from "../../types/game";
 import { useAuth } from "../../context/AuthContext";
 import { useComparison } from "../../context/ComparisonContext";
 
-import LoadingErrorMessage from "../../components/LoadingErrorMessage/LoadingErrorMessage";
 import ImageModal from "../../components/ImageModal/ImageModal";
 import YouTubeSection from "../../components/YouTubeSection/YouTubeSection";
 import GamePageSkeleton from "../../components/Skeleton/GamePageSkeleton";
@@ -27,12 +26,13 @@ import PageMeta from "../../components/PageMeta/PageMeta";
 import JsonLd, { breadcrumbJsonLd, videoGameJsonLd } from "../../components/JsonLd/JsonLd";
 import RawgCredit from "../../components/RawgCredit/RawgCredit";
 import { RAWG_DETAIL_STALE_TIME } from "../../services/rawgCache";
-import { canonicalUrl, gamePath, gamesPath, genrePath } from "../../seo/canonicalUrl";
+import { canonicalUrl, gamePath, gamesPath, genrePath, homePath } from "../../seo/canonicalUrl";
 import { gameMetaDescription } from "../../seo/gameMetaDescription";
 import { SITE_ORIGIN } from "../../site";
 import { collectionsByGameId } from "../../data/collections";
 import { track } from "../../services/analytics/track";
 import { useMyDevices } from "../../hooks/useMyDevices";
+import NotFoundPage from "../NotFoundPage/NotFoundPage";
 import EveningFacts from "./EveningFacts";
 
 import { searchGameDeals, getStoreName, fetchCheapSharkStores } from "../../services/stores/cheapSharkService";
@@ -82,7 +82,7 @@ const GamePage: React.FC = () => {
   const [isCollectionActionLoading, setIsCollectionActionLoading] = useState<boolean>(false);
 
   // Queries
-  const { data: gameDetails, isLoading: loading, error, isError } = useQuery({
+  const { data: gameDetails, isLoading: loading, isError } = useQuery({
     queryKey: ["game", id],
     queryFn: () => getGameDetails(id!),
     enabled: !!id,
@@ -359,7 +359,7 @@ const GamePage: React.FC = () => {
       {game && (
         <>
           <PageMeta
-            title={`${game.name} — обзор, платформы, похожие игры`}
+            title={t("game_page.meta_title", { name: game.name })}
             description={metaDescription}
             image={game.background_image}
             type="article"
@@ -377,20 +377,15 @@ const GamePage: React.FC = () => {
           />
         </>
       )}
-      <LoadingErrorMessage
-        loading={false}
-        error={isError ? (error as Error).message : null}
-        noResults={!loading && !isError && !gameDetails}
-        message="No game found"
-      />
+      {!loading && (isError || !gameDetails) && <NotFoundPage />}
 
       {!loading && !isError && gameDetails && (
         <div className={styles.gamePageContainer} data-seo-ready={!gameDetails.primaryGenre?.slug || similarFetched || similarFailed || similarWaited ? "true" : undefined}>
           <nav className={styles.crumbs} aria-label="breadcrumb">
-            <button type="button" onClick={() => navigate(-1)} className={styles.backButton}>
-              {t("game_page.back")}
+            <button type="button" onClick={() => navigate(-1)} className={styles.backButton} aria-label={t("game_page.back")}>
+              ←
             </button>
-            <Link to="/">{t("common.home")}</Link>
+            <Link to={homePath()}>{t("common.home")}</Link>
             <span aria-hidden="true">/</span>
             <Link to={gamesPath()}>{t("common.games")}</Link>
             {gameDetails.primaryGenre ? (
@@ -702,8 +697,28 @@ const GamePage: React.FC = () => {
                 </div>
               )}
 
-              <div id="where-to-play" />
-              {/* Price Comparison */}
+              <div id="where-to-play">
+              {gameDetails.stores && gameDetails.stores.length > 0 && (
+                <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
+                  <summary>{t('game_page.details.official_stores')}</summary>
+                <div className={styles.storesSection}>
+                  <div className={styles.storesList}>
+                    {gameDetails.stores.filter((store) => store.store.name).map((s) => (
+                      <a
+                        key={s.id}
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.storeBadge}
+                        onClick={() => track("store_click", { game_id: gameDetails.id, store: s.store.name })}
+                      >
+                        {s.store.name}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+                </details>
+              )}
               {(dealsLoading || namedDeals.length > 0) && (
                 <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
                   <summary>{t('game_page.details.best_deals')}</summary>
@@ -734,28 +749,7 @@ const GamePage: React.FC = () => {
                 </div>
                 </details>
               )}
-
-              {gameDetails.stores && gameDetails.stores.length > 0 && (
-                <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
-                  <summary>{t('game_page.details.official_stores')}</summary>
-                <div className={styles.storesSection}>
-                  <div className={styles.storesList}>
-                    {gameDetails.stores.filter((store) => store.store.name).map((s) => (
-                      <a
-                        key={s.id}
-                        href={s.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.storeBadge}
-                        onClick={() => track("store_click", { game_id: gameDetails.id, store: s.store.name })}
-                      >
-                        {s.store.name}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                </details>
-              )}
+              </div>
             </div>
 
             <div className={styles.gameMediaContainer}>

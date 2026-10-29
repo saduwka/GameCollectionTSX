@@ -38,24 +38,53 @@
 }
 
 .game {
-  margin: 0 0 22px;
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 16px;
+  background: var(--ticket);
+  color: var(--ticket-ink);
+  border-radius: 16px;
+}
+
+.cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--ticket-rule);
 }
 
 .game h2 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 1.15rem;
+}
+
+.game h2 a,
+.open {
+  color: var(--ticket-ink);
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  font-weight: 700;
 }
 
 .facts {
   margin: 8px 0 0;
   display: grid;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
 }
 
 .facts div {
-  display: grid;
-  grid-template-columns: 11rem 1fr;
-  gap: 4px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .facts dt {
@@ -72,7 +101,8 @@
 }
 
 @media (max-width: 640px) {
-  .facts div {
+  .game,
+  .facts {
     grid-template-columns: 1fr;
   }
 }

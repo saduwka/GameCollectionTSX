@@ -21,7 +21,7 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
   const [debouncedSearchQuery, setDebouncedSearchQuery] =
     useState<string>(searchQuery);
 
-  // Дебаунс для searchQuery
+  // Debounce searchQuery
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       setDebouncedSearchQuery(searchQuery);

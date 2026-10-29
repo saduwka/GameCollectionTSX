@@ -14,11 +14,29 @@ service cloud.firestore {
         && publicProfile(uid).data.isPublic == true;
     }
 
+    function validFavoriteGameIds() {
+      return !('favoriteGameIds' in request.resource.data)
+        || (
+          request.resource.data.favoriteGameIds is list
+          && request.resource.data.favoriteGameIds.size() <= 4
+          && request.resource.data.favoriteGameIds.size() >= 0
+          && (request.resource.data.favoriteGameIds.size() == 0
+            || request.resource.data.favoriteGameIds[0] is int)
+          && (request.resource.data.favoriteGameIds.size() < 2
+            || request.resource.data.favoriteGameIds[1] is int)
+          && (request.resource.data.favoriteGameIds.size() < 3
+            || request.resource.data.favoriteGameIds[2] is int)
+          && (request.resource.data.favoriteGameIds.size() < 4
+            || request.resource.data.favoriteGameIds[3] is int)
+        );
+    }
+
     function validPublicProfile() {
-      return request.resource.data.keys().hasOnly(['displayName', 'photoURL', 'isPublic'])
+      return request.resource.data.keys().hasOnly(['displayName', 'photoURL', 'isPublic', 'favoriteGameIds'])
         && request.resource.data.displayName is string
         && request.resource.data.photoURL is string
-        && request.resource.data.isPublic is bool;
+        && request.resource.data.isPublic is bool
+        && validFavoriteGameIds();
     }
 
     match /user_settings/{uid} {
@@ -39,6 +57,11 @@ service cloud.firestore {
 
     match /user_collections/{uid}/private/{gameId} {
       allow read, write: if isOwner(uid);
+    }
+
+    match /user_collections/{uid}/plays/{playId} {
+      allow read: if isOwner(uid) || isPublicProfile(uid);
+      allow create, update, delete: if isOwner(uid);
     }
   }
 }

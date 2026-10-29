@@ -1,5 +1,7 @@
 // FILE: src/services/media/youtubeService.ts
 import axios from "axios";
+import en from "../../locales/en/translation.json";
+import ru from "../../locales/ru/translation.json";
 
 const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY;
 const BASE_URL = "https://www.googleapis.com/youtube/v3/search";
@@ -60,10 +62,13 @@ export const searchYouTubeVideos = async (query: string, maxResults = 5, lang: s
 };
 
 export const getGameMedia = async (gameName: string, lang: string = 'en') => {
+  const reviewQuery = lang.startsWith("ru")
+    ? ru.seo.youtube_review_query
+    : en.seo.youtube_review_query;
   const [ost, reviews] = await Promise.all([
     searchYouTubeVideos(`${gameName} OST`, 3, lang),
-    searchYouTubeVideos(lang === 'ru' ? `${gameName} обзор игры` : `${gameName} review`, 6, lang)
+    searchYouTubeVideos(`${gameName} ${reviewQuery}`, 6, lang),
   ]);
-  
+
   return { ost, reviews };
 };

@@ -1,4 +1,5 @@
-import { SITE_NAME } from "../../site";
+import { SITE_NAME, SITE_ORIGIN } from "../../site";
+import { alternatePaths, localeFromPath, ogLocale, type Locale } from "../../i18n/locales";
 
 export interface DocumentMeta {
   title: string;
@@ -7,6 +8,9 @@ export interface DocumentMeta {
   type: "website" | "article";
   image?: string;
   noindex: boolean;
+  /** When false, skip hreflang (missing translation). Default true. */
+  hreflang?: boolean;
+  locale?: Locale;
 }
 
 const head = () => document.head;
@@ -34,7 +38,28 @@ const drop = (selector: string) => {
   head().querySelectorAll(selector).forEach((node) => node.remove());
 };
 
-export const syncDocumentMeta = ({ title, description, url, type, image, noindex }: DocumentMeta) => {
+const link = (selector: string, attrs: Record<string, string>) => {
+  const existing = claim(selector);
+  const node = existing ?? document.createElement("link");
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  own(node);
+  if (!existing) head().appendChild(node);
+  return node;
+};
+
+export const syncDocumentMeta = ({
+  title,
+  description,
+  url,
+  type,
+  image,
+  noindex,
+  hreflang = true,
+  locale: localeProp,
+}: DocumentMeta) => {
+  const locale = localeProp ?? localeFromPath(new URL(url, SITE_ORIGIN).pathname);
+  document.documentElement.lang = locale;
+
   const existingTitle = claim("title");
   const titleNode = existingTitle ?? document.createElement("title");
   titleNode.textContent = title;
@@ -50,6 +75,12 @@ export const syncDocumentMeta = ({ title, description, url, type, image, noindex
   meta('meta[property="og:type"]', { property: "og:type", content: type });
   meta('meta[property="og:site_name"]', { property: "og:site_name", content: SITE_NAME });
   meta('meta[property="og:url"]', { property: "og:url", content: url });
+  meta('meta[property="og:locale"]', { property: "og:locale", content: ogLocale(locale) });
+  const other = locale === "ru" ? "en" : "ru";
+  meta('meta[property="og:locale:alternate"]', {
+    property: "og:locale:alternate",
+    content: ogLocale(other),
+  });
   if (image) meta('meta[property="og:image"]', { property: "og:image", content: image });
   else drop('meta[property="og:image"]');
 
@@ -62,12 +93,26 @@ export const syncDocumentMeta = ({ title, description, url, type, image, noindex
   if (image) meta('meta[name="twitter:image"]', { name: "twitter:image", content: image });
   else drop('meta[name="twitter:image"]');
 
-  const existingCanonical = claim('link[rel="canonical"]');
-  const canonical = existingCanonical ?? document.createElement("link");
-  canonical.setAttribute("rel", "canonical");
-  canonical.setAttribute("href", url);
-  own(canonical);
-  if (!existingCanonical) head().appendChild(canonical);
+  link('link[rel="canonical"]', { rel: "canonical", href: url });
+
+  drop('link[rel="alternate"][hreflang]');
+  if (hreflang && !noindex) {
+    const alts = alternatePaths(new URL(url, SITE_ORIGIN).pathname);
+    for (const [lang, path] of Object.entries(alts)) {
+      const node = document.createElement("link");
+      node.setAttribute("rel", "alternate");
+      node.setAttribute("hreflang", lang);
+      node.setAttribute("href", `${SITE_ORIGIN}${path}`);
+      own(node);
+      head().appendChild(node);
+    }
+    const xDefault = document.createElement("link");
+    xDefault.setAttribute("rel", "alternate");
+    xDefault.setAttribute("hreflang", "x-default");
+    xDefault.setAttribute("href", `${SITE_ORIGIN}${alts.en}`);
+    own(xDefault);
+    head().appendChild(xDefault);
+  }
 
   head().querySelectorAll("[data-seo-shell='true']").forEach((node) => node.remove());
   document.documentElement.setAttribute("data-seo-applied", url);

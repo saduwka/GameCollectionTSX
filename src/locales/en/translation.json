@@ -30,7 +30,6 @@
     "about": "About",
     "faq": "FAQ",
     "genres": "Genres",
-    "platforms": "Platforms",
     "retry": "Retry",
     "reload": "Reload",
     "find_game": "Find a game",
@@ -41,7 +40,9 @@
     "read_more": "Read more",
     "collapse": "Show less",
     "catalog": "Catalog",
-    "sort": "Sort"
+    "sort": "Sort",
+    "image_unavailable": "image unavailable",
+    "loading_game": "Loading game"
   },
   "home": {
     "meta_description": "Gamevening picks one game for tonight by time, platform, and mood. Catalog, curated picks, and a personal shelf.",
@@ -168,7 +169,22 @@
     "settings_saved": "Settings saved",
     "settings_failed": "Could not save settings",
     "devices_title": "Platforms",
-    "devices_hint": "Choose the devices you play on. The choice is saved as you tap."
+    "devices_hint": "Choose the devices you play on. The choice is saved as you tap.",
+    "favorites": {
+      "title": "Top 4",
+      "hint": "Pick up to 4 games from your collection. They show on your public page.",
+      "count": "{{count}} / 4",
+      "empty": "Add games to your collection to choose favorites.",
+      "save": "Save favorites"
+    }
+  },
+  "taste": {
+    "title": "Taste",
+    "played_this_month": "{{count}} played this month",
+    "top_genres": "Top genres: {{genres}}",
+    "main_platform": "Main platform: {{name}}",
+    "avg_session": "Avg session: {{minutes}} min",
+    "empty": "Not enough play data yet"
   },
   "compare": {
     "title": "Compare Games",
@@ -192,7 +208,8 @@
     "year_from": "Year from:",
     "year_to": "Year to:",
     "genres_label": "Genres:",
-    "tags_count": "Tags count"
+    "tags_count": "Tags count",
+    "hours": "{{hours}} h"
   },
   "ui": {
     "metacritic": "Metacritic",
@@ -224,6 +241,8 @@
       "hide_filters": "Hide filters",
       "show_filters": "Show filters",
       "surprise_me": "Surprise me",
+      "filters_count": "Filters ({{count}})",
+      "show_games": "Show {{count}} games",
       "sort_label": "Sort",
       "results_label": "Results",
       "active_filters": "Filters",
@@ -304,6 +323,7 @@
     "reasons": {
       "time_sessional": "One sitting is about {{min}} minutes, and you can stop whenever",
       "time_evening": "You can finish it tonight — about {{h}} h to the credits",
+      "time_sessions": "Comfortable in sessions of ~{{h}} h",
       "time_long": "~{{h}} h, across several evenings",
       "time_unknown": "Session length is unknown, but the mood fits",
       "mood_relaxing": "Tagged relaxing — no timers and no pressure",
@@ -337,10 +357,11 @@
     "picks": "Collections",
     "question": "What tonight?",
     "pending": "We'll say in a moment.",
-    "boarding": "BOARDING",
+    "boarding": "Finding a ticket",
     "departing": "Looking for a game for tonight",
     "time": "Time",
     "platform": "On what",
+    "model": "Model",
     "mood": "Mood",
     "time_30": "30 minutes",
     "time_120": "A couple of hours",
@@ -357,6 +378,7 @@
     "model_series": "Series",
     "model_one": "One",
     "model_switch": "Switch",
+    "model_other": "Other",
     "mood_calm": "Unwind",
     "mood_deep": "Fall in",
     "mood_finish": "Finish something",
@@ -380,6 +402,7 @@
     "left": "{{hours}} h {{minutes}} min until midnight. Enough for one good game.",
     "len_min": "~{{count}} min session",
     "len_short": "~{{count}} h to the credits",
+    "sessions": "Comfortable in sessions of ~{{count}} h",
     "len_parts": "~{{count}} h, in pieces",
     "len_long": "~{{count}} h, for a while",
     "rules": "We don't show a score without a scale. We don't call genre ranking artificial intelligence. A shelf is a time budget, not a debt. Game data comes from RAWG. No account until you choose to save a shelf.",
@@ -392,6 +415,7 @@
     "search": "Find a platform"
   },
   "not_found": {
+    "kicker": "Ticket not found",
     "title": "No ticket for this page",
     "description": "This page is not here. Take today's ticket or open the catalog.",
     "ticket": "Take today's ticket",
@@ -424,7 +448,25 @@
   },
   "platforms_page": {
     "title": "Game Platforms",
-    "description": "PC, PlayStation, Xbox, Nintendo, mobile and retro platforms — a catalog with history, games, and facts."
+    "description": "PC, PlayStation, Xbox, Nintendo, mobile and retro platforms — a catalog with history, games, and facts.",
+    "games_count_one": "{{formatted}} game",
+    "games_count_other": "{{formatted}} games",
+    "games_count_few": "{{formatted}} games",
+    "games_count_many": "{{formatted}} games"
+  },
+  "collections_page": {
+    "about": "About this list",
+    "open": "Open game",
+    "collections": "Collections",
+    "other_collections": "Other collections",
+    "tonight": "Tonight",
+    "unavailable": "This collection is not available in this language yet.",
+    "fact_fit": "Who it suits",
+    "fact_session": "Time for a session",
+    "fact_evening": "Can you finish it in an evening",
+    "fact_platforms": "Platforms",
+    "fact_why": "Why it is here",
+    "fact_not_for": "Who should skip it"
   },
   "esrb": {
     "everyone": "Everyone",
@@ -489,15 +531,6 @@
     "notes_saved": "Notes saved!",
     "platform_set": "Platform set to {{name}}",
     "removed_from_collection": "Removed from collection",
-    "collection_status": "Collection Status:",
-    "playing_on": "Playing On:",
-    "select_platform": "Select Platform...",
-    "hours_played": "Hours Played:",
-    "completed_at": "Completed At:",
-    "my_rating": "My Rating:",
-    "my_notes": "My Notes:",
-    "note_placeholder": "Write your personal thoughts or progress...",
-    "save_note": "Save Note",
     "remove_from_collection": "Remove from Collection",
     "status": {
       "Backlog": "Backlog",
@@ -554,6 +587,7 @@
     },
     "toasts": {
       "sign_in": "Please sign in to add games.",
+      "sign_out": "Signed out",
       "status_updated": "Status updated to {{status}}",
       "added_to_collection": "{{name}} added to collection!",
       "update_failed": "Failed to update collection.",
@@ -563,6 +597,80 @@
       "platform_set": "Platform set to {{name}}",
       "removed_from_collection": "Removed from collection",
       "remove_failed": "Failed to remove game."
-    }
+    },
+    "meta_title": "{{name}} — overview, platforms, similar games"
+  },
+  "locale_banner": {
+    "text": "This page is also available in Russian.",
+    "action": "Русская версия",
+    "dismiss": "Dismiss"
+  },
+  "language": {
+    "switch_title": "Переключить на русский"
+  },
+  "seo": {
+    "platforms_line": " Platforms: {{list}}.",
+    "hours_line": " About {{hours}} h.",
+    "game_meta_tail": " How long it takes, where to play it, and similar games — Gamevening.",
+    "in_collection": " In the “{{title}}” collection.",
+    "youtube_review_query": "review"
+  },
+  "tags": {
+    "singleplayer": "Singleplayer",
+    "multiplayer": "Multiplayer",
+    "co-op": "Co-op",
+    "local-co-op": "Local co-op",
+    "online-co-op": "Online co-op",
+    "atmospheric": "Atmospheric",
+    "story": "Story",
+    "story-rich": "Story rich",
+    "exploration": "Exploration",
+    "open-world": "Open world",
+    "relaxing": "Relaxing",
+    "difficult": "Difficult",
+    "horror": "Horror",
+    "great-soundtrack": "Great soundtrack",
+    "short": "Short",
+    "linear": "Linear",
+    "fantasy": "Fantasy",
+    "science-fiction": "Science fiction",
+    "comedy": "Comedy",
+    "stealth": "Stealth",
+    "first-person": "First person",
+    "third-person": "Third person"
+  },
+  "site": {
+    "tagline": "what to play tonight"
+  },
+  "diary": {
+    "title": "Play Diary",
+    "empty": "No sessions logged yet",
+    "source_ticket": "from ticket",
+    "source_manual": "manual",
+    "game_id": "Game #{{id}}"
+  },
+  "share": {
+    "button": "Share ticket",
+    "story": "Share story",
+    "post": "Share post",
+    "copy_link": "Copy link",
+    "copied": "Link copied",
+    "downloaded": "Image saved · link copied",
+    "preparing": "Preparing image…",
+    "kicker": "Evening ticket",
+    "minutes": "{{count}} min",
+    "menu_label": "Share options",
+    "share_text": "{{name}} — tonight on {{brand}}"
+  },
+  "ticket_followup": {
+    "kicker": "Last evening",
+    "question": "How was your evening with {{name}}?",
+    "played": "Played it",
+    "not_started": "Didn't start",
+    "disliked": "Not for me",
+    "rating_label": "Rating",
+    "note_placeholder": "Add a note… (max 280 characters)",
+    "save": "Save",
+    "logged": "Session saved ✓"
   }
 }

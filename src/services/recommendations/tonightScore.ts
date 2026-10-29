@@ -9,6 +9,43 @@
 // A 40-game indie sample had 0 missing playtimes, so the time weight stays at 2.
 
 import { isSafeCandidate, MIN_RATINGS, BLOCKED_TAGS } from "./safeCandidate";
+
+// ── Disliked game store ───────────────────────────────────────────────────────
+const DISLIKED_KEY = "gamevening.disliked_games.v1";
+
+export interface DislikedEntry {
+  gameId: number;
+  tags: string[];
+  dislikedAt: string;
+}
+
+export const getDislikedEntries = (): DislikedEntry[] => {
+  try {
+    return JSON.parse(localStorage.getItem(DISLIKED_KEY) ?? "[]") as DislikedEntry[];
+  } catch {
+    return [];
+  }
+};
+
+export const addDislikedGame = (gameId: number, tags: string[]): void => {
+  const entries = getDislikedEntries();
+  if (entries.some((e) => e.gameId === gameId)) return;
+  entries.unshift({ gameId, tags, dislikedAt: new Date().toISOString() });
+  localStorage.setItem(DISLIKED_KEY, JSON.stringify(entries.slice(0, 200)));
+};
+
+export const getDislikedGameIds = (): Set<number> =>
+  new Set(getDislikedEntries().map((e) => e.gameId));
+
+export const getDislikedTagPenalties = (): Map<string, number> => {
+  const counts = new Map<string, number>();
+  for (const entry of getDislikedEntries()) {
+    for (const tag of entry.tags) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return counts;
+};
 export type Mood = "calm" | "deep" | "finish" | "coop";
 export type TonightTime = 30 | 120 | 300;
 
@@ -67,11 +104,21 @@ export const RECIPES: Record<Mood, Recipe> = {
   },
 };
 
+export const LONG_SESSION_TAGS = new Set([
+  "open-world",
+  "sandbox",
+  "massively-multiplayer",
+  "mmo",
+  "rpg",
+  "role-playing-games-rpg",
+]);
+
 export const SESSION_TAGS = new Set(["roguelike", "roguelite", "arcade", "card-game", "turn-based", "deckbuilder"]);
 
 export type ReasonCode =
   | "time:sessional"
   | "time:evening"
+  | "time:sessions"
   | "time:long"
   | "time:unknown"
   | `mood:${string}`
@@ -201,12 +248,12 @@ export const dayJitter = (id: number, day = Math.floor(Date.now() / 86_400_000))
   return (mixed % 1000) / 100_000;
 };
 
-const timeReason = (game: TonightGame, minutes: TonightTime, fit: 0 | 1 | 2): ReasonCode => {
+const timeReason = (game: TonightGame, minutes: TonightTime): ReasonCode => {
   const hours = game.playtime ?? 0;
+  const long = game.tags.some((tag) => LONG_SESSION_TAGS.has(tag));
+  if (hours > 0 && hours * 60 <= minutes && !long) return "time:evening";
   if (hours === 0) return "time:unknown";
-  if (hours * 60 <= minutes) return "time:evening";
-  if (fit === 2 || minutes === 30) return "time:sessional";
-  return "time:long";
+  return "time:sessions";
 };
 
 export const scoreCandidate = (
@@ -219,7 +266,7 @@ export const scoreCandidate = (
   if (fit === 0) return null;
   const mood = moodMatch(game, recipe);
   const quality = qualityScore(game);
-  const reasons: ReasonCode[] = [timeReason(game, minutes, fit)];
+  const reasons: ReasonCode[] = [timeReason(game, minutes)];
   const matched = includeTags(recipe).find((tag) => game.tags.includes(tag));
   if (matched) reasons.push(`mood:${matched}`);
   reasons.push(game.metacritic ? "quality:metacritic" : "quality:rating");
@@ -334,15 +381,30 @@ export const composeTonight = (
   platformIds: number[] = [],
 ) => {
   const recipe = RECIPES[mood];
+  const disliked = getDislikedGameIds();
+  const tagPenalty = getDislikedTagPenalties();
   const favorites = topGenreNames(library);
-  const personal = catalog.map((game) => {
-    if (!genreHit(game, favorites)) return game;
-    return { ...game, score: game.score + 1.5, reasons: [...game.reasons, "personal:genre" as ReasonCode] };
-  });
+  const personal = catalog
+    .filter((game) => !disliked.has(game.id))
+    .map((game) => {
+      const penalty = game.tags.reduce((sum, tag) => sum + (tagPenalty.get(tag) ?? 0), 0);
+      let next = game;
+      if (genreHit(game, favorites)) {
+        next = { ...next, score: next.score + 1.5, reasons: [...next.reasons, "personal:genre" as ReasonCode] };
+      }
+      if (penalty > 0) next = { ...next, score: next.score - penalty };
+      return next;
+    });
   const shelf = library.filter((game) => game.status === "Backlog" || game.status === "Wishlist");
   const rankedShelf = shelf
     .map(libraryCandidate)
-    .filter((game) => game.tags.length > 0 && shelfQualifies(game, recipe, minutes) && onSelectedPlatform(game, platformIds))
+    .filter(
+      (game) =>
+        !disliked.has(game.id) &&
+        game.tags.length > 0 &&
+        shelfQualifies(game, recipe, minutes) &&
+        onSelectedPlatform(game, platformIds),
+    )
     .map((game) => {
       const scored = scoreCandidate(game, recipe, minutes, new Set());
       if (!scored) return null;

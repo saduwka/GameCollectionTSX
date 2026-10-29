@@ -5,10 +5,13 @@ import { useTranslation } from "react-i18next";
 import { getUserCollection, getPublicProfile, type CollectedGame } from "../../services/collection/collectionService";
 import { collectionKeys } from "../../services/collection/queryKeys";
 import { getCollectionStats } from "../../services/collection/stats";
+import { getUserPlays } from "../../services/plays/playsService";
+import { tasteStats } from "../../services/plays/tasteStats";
 import GameCard from "../../components/GameCard/GameCard";
 import GameCardSkeleton from "../../components/GameCard/GameCardSkeleton";
 import LoadingErrorMessage from "../../components/LoadingErrorMessage/LoadingErrorMessage";
 import PageMeta from "../../components/PageMeta/PageMeta";
+import TasteSummary from "../../components/TasteSummary/TasteSummary";
 import Ticket from "../../components/ui/Ticket";
 import styles from "../CollectionPage/CollectionPage.module.scss";
 import { gamePath } from "../../seo/canonicalUrl";
@@ -52,12 +55,31 @@ const PublicCollectionPage: React.FC = () => {
     retry: false,
   });
 
+  const playsQuery = useQuery({
+    queryKey: ["plays", "public", uid ?? ""],
+    queryFn: () => getUserPlays(uid!, 100),
+    enabled: canLoadGames,
+    retry: false,
+    staleTime: 60 * 1000,
+  });
+
   const collection = collectionQuery.data ?? [];
+  const plays = playsQuery.data ?? [];
   const stats = getCollectionStats(collection);
+  const taste = tasteStats(plays);
+  const favoriteIds = settingsQuery.data?.favoriteGameIds ?? [];
+  const favoriteGames = favoriteIds
+    .map((id) => collection.find((game) => game.id === id))
+    .filter((game): game is CollectedGame => !!game);
   const ownerName = (canLoadGames && settingsQuery.data?.displayName) || t("collection.public_title");
   const description = stats.topGames.length
     ? `${ownerName}: ${stats.topGames.map((game) => game.name).join(", ")}`
     : t("collection.public_description");
+
+  const notesWithText = plays.filter((play) => (play.note ?? "").trim().length > 0).length;
+  const favoritesComplete = favoriteIds.length === 4;
+  // Index only substantial public diaries / complete Top 4; otherwise stay conservative.
+  const shouldIndex = canLoadGames && (notesWithText >= 10 || favoritesComplete);
 
   const blockedMessage = isBlocked ? t("collection.private") : null;
 
@@ -66,7 +88,8 @@ const PublicCollectionPage: React.FC = () => {
       <PageMeta
         title={ownerName}
         description={description}
-        image={stats.topGames[0]?.image || settingsQuery.data?.photoURL}
+        image={favoriteGames[0]?.background_image || stats.topGames[0]?.image || settingsQuery.data?.photoURL}
+        noindex={!shouldIndex}
       />
       <Ticket
         heading="h1"
@@ -83,7 +106,10 @@ const PublicCollectionPage: React.FC = () => {
         ) : undefined}
         foot={
           <span className={styles.coverRow}>
-            {stats.topGames.slice(0, 3).map((game) => (
+            {(favoriteGames.length > 0
+              ? favoriteGames.map((game) => ({ name: game.name, image: game.background_image }))
+              : stats.topGames.slice(0, 3)
+            ).map((game) => (
               game.image ? <img key={game.name} src={game.image} alt="" className={styles.coverThumb} /> : null
             ))}
           </span>
@@ -96,6 +122,31 @@ const PublicCollectionPage: React.FC = () => {
         noResults={canLoadGames && collectionQuery.isSuccess && collection.length === 0}
         message={t("collection.empty")}
       />
+
+      {canLoadGames && (
+        <TasteSummary stats={taste} plays={plays} />
+      )}
+
+      {canLoadGames && favoriteGames.length > 0 && (
+        <section>
+          <h2 className={styles.subtitle}>{t("profile.favorites.title")}</h2>
+          <div className={styles.coverRow}>
+            {favoriteGames.map((game) => (
+              <Link key={game.id} to={gamePath(game.id)} className={styles.favoritePublicLink}>
+                {game.background_image ? (
+                  <img
+                    src={game.background_image}
+                    alt={game.name}
+                    className={styles.favoritePublicCover}
+                  />
+                ) : (
+                  <span className={styles.favoritePublicFallback}>{game.name}</span>
+                )}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {canLoadGames && collectionQuery.isLoading && (
         <div className={styles.gamesGrid}>

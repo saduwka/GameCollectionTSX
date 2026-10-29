@@ -13,7 +13,7 @@ const readEnv = (key: string) => {
   return nodeProcess?.env?.[key] || "";
 };
 
-// ✅ Конфигурация Firebase через переменные окружения
+// Firebase config from environment variables
 const firebaseConfig = {
   apiKey: readEnv("VITE_FIREBASE_API_KEY"),
   authDomain: readEnv("VITE_FIREBASE_AUTH_DOMAIN"),
@@ -23,7 +23,6 @@ const firebaseConfig = {
   appId: readEnv("VITE_FIREBASE_APP_ID")
 };
 
-// ✅ Инициализация
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);

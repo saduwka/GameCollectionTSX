@@ -1,0 +1,25 @@
+# Gamevening
+
+> Gamevening — одна игра на вечер: по времени, платформе и настроению. Каталог, ручные подборки и билет на вечер.
+
+## Основные разделы
+- [Каталог игр](https://gamecollection-ff71a.web.app/ru/games/): игры с фильтрами
+- [Платформы](https://gamecollection-ff71a.web.app/ru/platforms/): десять платформ каталога
+- [Короткие игры на вечер](https://gamecollection-ff71a.web.app/ru/collections/short-evening/)
+- [Во что поиграть вдвоём на ПК](https://gamecollection-ff71a.web.app/ru/collections/coop-pc/)
+- [Спокойные игры после работы](https://gamecollection-ff71a.web.app/ru/collections/relax/)
+- [Игры, похожие на Hades](https://gamecollection-ff71a.web.app/ru/collections/like-hades/)
+- [Игры с сильным сюжетом](https://gamecollection-ff71a.web.app/ru/collections/story-driven/)
+- [Билет на вечер](https://gamecollection-ff71a.web.app/ru/): подбор по времени, платформе и настроению
+- [О проекте](https://gamecollection-ff71a.web.app/ru/about/)
+- [Вопросы](https://gamecollection-ff71a.web.app/ru/faq/)
+
+## English
+- [English version](https://gamecollection-ff71a.web.app/)
+- [English llms.txt](https://gamecollection-ff71a.web.app/llms.txt)
+
+## Данные
+Названия, обложки, жанры, платформы и оценки сообщества берутся из RAWG. Оценки показываются со шкалой.
+
+## Sitemap
+https://gamecollection-ff71a.web.app/sitemap-index.xml

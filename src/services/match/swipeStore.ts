@@ -1,6 +1,6 @@
 // FILE: src/services/match/swipeStore.ts
-// Хранилище свайпов: гость = localStorage, залогиненный = localStorage (как кэш)
-// В C5b добавим Firestore-синхронизацию: при логине мёрджим guest-свайпы в облако.
+// Swipe storage: guest and signed-in both use localStorage (cache).
+// C5b will sync to Firestore: on login, merge guest swipes into the cloud.
 
 export type SwipeAction = "like" | "dislike";
 
@@ -15,11 +15,11 @@ export interface SwipeRecord {
 }
 
 export const STORAGE_KEY = "gamevening:swipes:v1";
-const MAX_RECORDS = 500; // защита от безграничного роста
+const MAX_RECORDS = 500; // cap unbounded growth
 
 const isBrowser = typeof window !== "undefined";
 
-/** Все свайпы пользователя (последние первыми). */
+/** All swipes for the user (newest first). */
 export const getAllSwipes = (): SwipeRecord[] => {
   if (!isBrowser) return [];
   try {
@@ -33,19 +33,19 @@ export const getAllSwipes = (): SwipeRecord[] => {
   }
 };
 
-/** Сохранить полный список (внутреннее). */
+/** Persist the full list (internal). */
 const writeAll = (records: SwipeRecord[]) => {
   if (!isBrowser) return;
   try {
-    // Обрезаем, чтобы не разрастаться бесконечно
+    // Trim so storage does not grow forever
     const trimmed = records.slice(0, MAX_RECORDS);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
   } catch {
-    // QuotaExceededError, приватный режим — игнорируем
+    // QuotaExceededError / private mode — ignore
   }
 };
 
-/** Записать новый свайп. Если уже был свайп по этой игре — перезаписываем. */
+/** Record a swipe. Replaces any prior swipe for the same game. */
 export const recordSwipe = (record: Omit<SwipeRecord, "timestamp">): void => {
   const existing = getAllSwipes();
   const filtered = existing.filter((r) => r.gameId !== record.gameId);
@@ -56,17 +56,17 @@ export const recordSwipe = (record: Omit<SwipeRecord, "timestamp">): void => {
   writeAll(next);
 };
 
-/** Множество id игр, которые уже свайпались (для исключения из пула). */
+/** Set of already-swiped game ids (for excluding from the pool). */
 export const getSwipedIds = (): Set<number> => {
   return new Set(getAllSwipes().map((r) => r.gameId));
 };
 
-/** Получить только лайки (для экрана "что мне понравилось"). */
+/** Likes only (for a "what I liked" screen). */
 export const getLikedSwipes = (): SwipeRecord[] => {
   return getAllSwipes().filter((r) => r.action === "like");
 };
 
-/** Сбросить всю историю свайпов. */
+/** Clear the full swipe history. */
 export const clearSwipes = (): void => {
   if (!isBrowser) return;
   try {
@@ -76,8 +76,8 @@ export const clearSwipes = (): void => {
   }
 };
 
-/** Количество всех свайпов. */
+/** Total swipe count. */
 export const getSwipeCount = (): number => getAllSwipes().length;
 
-/** Количество лайков. */
+/** Like count. */
 export const getLikeCount = (): number => getLikedSwipes().length;

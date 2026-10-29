@@ -16,6 +16,7 @@ import IconButton from "../ui/IconButton";
 import Rating from "../ui/Rating";
 import StatusBadge from "../ui/StatusBadge";
 import { genreName } from "../../services/games/normalizeGame";
+import { localizedGenre } from "../../seo/labels";
 import styles from "./GameCard.module.scss";
 
 interface GameCardProps {
@@ -26,7 +27,7 @@ interface GameCardProps {
 }
 
 const GameCard = ({ game, variant = "default", status, hideCompareButton = false }: GameCardProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { addToComparison, removeFromComparison, isInComparison, comparisonList } = useComparison();
@@ -144,7 +145,7 @@ const GameCard = ({ game, variant = "default", status, hideCompareButton = false
       <div className={styles.body}>
         <h3 className={styles.name}>{game.name}</h3>
         <p className={styles.meta}>
-          {[genreName(game.genres?.[0]), hours].filter(Boolean).join(" · ") || "—"}
+          {[localizedGenre(genreName(game.genres?.[0]), i18n.language.startsWith("en")), hours].filter(Boolean).join(" · ") || "—"}
         </p>
         <div className={styles.ratingSlot}>
           <Rating value={game.rating} />

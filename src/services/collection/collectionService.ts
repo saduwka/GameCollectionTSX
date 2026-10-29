@@ -44,6 +44,7 @@ export interface PublicProfile {
   displayName: string;
   photoURL: string;
   isPublic: boolean;
+  favoriteGameIds?: number[];
 }
 
 const collectionPayload = (game: {
@@ -284,6 +285,18 @@ export const getUserCollection = async (uid?: string): Promise<CollectedGame[]> 
     .sort((a, b) => b.addedAt - a.addedAt);
 };
 
+const normalizeFavoriteIds = (value: unknown): number[] => {
+  if (!Array.isArray(value)) return [];
+  const ids: number[] = [];
+  for (const item of value) {
+    if (typeof item === "number" && Number.isFinite(item) && !ids.includes(item)) {
+      ids.push(item);
+    }
+    if (ids.length >= 4) break;
+  }
+  return ids;
+};
+
 export const getPublicProfile = async (uid?: string): Promise<PublicProfile | null> => {
   const effectiveUid = uid || auth.currentUser?.uid;
   if (!effectiveUid) return null;
@@ -295,16 +308,21 @@ export const getPublicProfile = async (uid?: string): Promise<PublicProfile | nu
     displayName: typeof data.displayName === "string" ? data.displayName : "",
     photoURL: typeof data.photoURL === "string" ? data.photoURL : "",
     isPublic: data.isPublic === true,
+    favoriteGameIds: normalizeFavoriteIds(data.favoriteGameIds),
   };
 };
 
 export const savePublicProfile = async (profile: PublicProfile) => {
   const user = requireUser();
-  await setDoc(doc(db, PUBLIC_PROFILES, user.uid), {
+  const payload: Record<string, unknown> = {
     displayName: profile.displayName,
     photoURL: profile.photoURL,
     isPublic: profile.isPublic,
-  });
+  };
+  if (profile.favoriteGameIds !== undefined) {
+    payload.favoriteGameIds = normalizeFavoriteIds(profile.favoriteGameIds);
+  }
+  await setDoc(doc(db, PUBLIC_PROFILES, user.uid), payload, { merge: true });
 };
 
 export const ensurePublicProfile = async () => {

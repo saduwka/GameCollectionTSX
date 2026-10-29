@@ -15,7 +15,7 @@ const LoginButton = ({ compact = false }: { compact?: boolean }) => {
       await signInWithPopup(auth, googleProvider);
       toast.success(t("auth.login_success"));
     } catch (error: any) {
-      console.error("Ошибка авторизации через Google:", error);
+      console.error("Google sign-in failed:", error);
       if (error.code === "auth/popup-blocked") {
         toast.error(t("auth.popup_blocked"));
       } else {

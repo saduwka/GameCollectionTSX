@@ -8,7 +8,7 @@ import { getGenres } from "../../services/games/getGenres";
 import { getPlatforms } from "../../services/platforms/getPlatformsList";
 import { collections } from "../../data/collections";
 import { CATALOG_PAGE_SIZE, CATALOG_PAGES, GENRE_PAGES, genres as listedGenres, platforms as listedPlatforms } from "../../../scripts/publicLinks.mjs";
-import { collectionPath, gamePath, gamesPagePath, gamesPath, genrePagePath, genrePath, platformPath, platformsPath, canonicalUrl } from "../../seo/canonicalUrl";
+import { collectionPath, gamePath, gamesPagePath, gamesPath, genrePagePath, genrePath, homePath, platformPath, platformsPath, canonicalUrl } from "../../seo/canonicalUrl";
 import { track } from "../../services/analytics/track";
 import { SITE_ORIGIN } from "../../site";
 import GameCard from "../../components/GameCard/GameCard";
@@ -248,7 +248,7 @@ const GamesPage: React.FC = () => {
       {slug && genreName && (
         <JsonLd
           data={breadcrumbJsonLd([
-            { name: english ? "Home" : "Главная", url: `${SITE_ORIGIN}/` },
+            { name: t("common.home"), url: canonicalUrl(SITE_ORIGIN, homePath()) },
             { name: t("common.games"), url: canonicalUrl(SITE_ORIGIN, gamesPath()) },
             { name: genreName, url: canonicalUrl(SITE_ORIGIN, genrePath(slug)) },
           ])}
@@ -258,7 +258,7 @@ const GamesPage: React.FC = () => {
       <div className={styles.content}>
         {slug && (
           <nav className={styles.crumbs} aria-label="breadcrumb">
-            <Link to="/">{english ? "Home" : "Главная"}</Link>
+            <Link to={homePath()}>{t("common.home")}</Link>
             <span aria-hidden="true">/</span>
             <Link to={gamesPath()}>{t("common.games")}</Link>
             <span aria-hidden="true">/</span>

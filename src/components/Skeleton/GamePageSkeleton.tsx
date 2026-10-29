@@ -1,10 +1,12 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Skeleton from "./Skeleton";
 import styles from "./GamePageSkeleton.module.scss";
 
 const GamePageSkeleton: React.FC = () => {
+  const { t } = useTranslation();
   return (
-    <div className={styles.container} aria-busy="true" aria-label="Загружаем игру">
+    <div className={styles.container} aria-busy="true" aria-label={t("common.loading_game")}>
       <div className={styles.topActions}>
         <Skeleton width="80px" height="32px" borderRadius="8px" />
         <Skeleton width="180px" height="32px" borderRadius="8px" />

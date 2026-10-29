@@ -12,6 +12,7 @@ import {
   getUserDevices,
   saveUserDevices,
 } from "./collectionService";
+import { mergeGuestPlays } from "../plays/playsService";
 
 export const hasGuestData = () =>
   getAllSwipes().length > 0 || getGuestPicks().length > 0 || getGuestDevices().length > 0;
@@ -36,6 +37,7 @@ const runSync = async (): Promise<boolean> => {
     await saveUserDevices(merged);
   }
 
+  await mergeGuestPlays();
   clearSwipes();
   clearGuestPicks();
   clearGuestDevices();

@@ -4,7 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { canonicalPathname } from "./canonicalPath.mjs";
-import { collectionSlugs, pinnedGameIds } from "./collectionIndex.mjs";
+import { collectionSlugs, hasCollectionLocale, pinnedGameIds } from "./collectionIndex.mjs";
+import { LOCALES, localizePath } from "./locales.mjs";
 import { CATALOG_PAGES, GAME_LIMIT, GENRE_PAGES, genres, platforms } from "./publicLinks.mjs";
 import { absoluteUrl, sitemapDocuments } from "./sitemap.mjs";
 import { stripShellSeo, validatePrerenderedHtml } from "./prerenderHtml.mjs";
@@ -14,12 +15,13 @@ const CACHE_FILE = path.join(ROOT, "cache/rawg/urls.json");
 const DIST = path.join(ROOT, "dist");
 const PREVIEW_ORIGIN = "http://127.0.0.1:4173";
 
-const STATIC_ROUTES = [
+const STATIC_ROUTES_BARE = [
   "/",
   "/about",
   "/faq",
   "/games",
   "/platforms",
+  // All slugs listed here; routeList filters per locale via hasCollectionLocale.
   ...collectionSlugs.map((slug) => `/collections/${slug}/`),
   ...genres.map((genre) => `/genre/${genre.slug}`),
   ...platforms.map((platform) => `/platform/${platform.id}`),
@@ -27,7 +29,7 @@ const STATIC_ROUTES = [
     Array.from({ length: GENRE_PAGES - 1 }, (_, index) => `/genre/${genre.slug}/page/${index + 2}`),
   ),
 ];
-// GAME_LIMIT is 300. The game budget is 9 minutes, and further pages would be thin RAWG copies.
+// GAME_LIMIT is 300. Budget is per locale; do not silently drop the second locale.
 const GAME_BUDGET_MS = 9 * 60 * 1000;
 
 const readProxyUrl = async () => {
@@ -129,15 +131,35 @@ const loadRoutes = async () => {
   return routes;
 };
 
+const collectionRouteSlug = (route) => {
+  const match = route.match(/^\/collections\/([^/]+)\/?$/);
+  return match?.[1] ?? null;
+};
+
 const routeList = (routes) => {
   const pages = Math.ceil(routes.games.length / 20);
   const catalogPages = Array.from({ length: Math.max(0, pages - 1) }, (_, index) => `/games/page/${index + 2}`);
-  return [...STATIC_ROUTES, ...catalogPages, ...routes.games.map((id) => `/game/${id}`)].map((route) => canonicalPathname(route));
+  const bare = [...STATIC_ROUTES_BARE, ...catalogPages, ...routes.games.map((id) => `/game/${id}`)];
+  return LOCALES.flatMap((locale) =>
+    bare
+      .filter((route) => {
+        const slug = collectionRouteSlug(route);
+        return !slug || hasCollectionLocale(slug, locale);
+      })
+      .map((route) => canonicalPathname(localizePath(route, locale))),
+  );
 };
 
 const outputFile = (route) => {
   if (route === "/") return path.join(DIST, "index.html");
+  if (route === "/ru/") return path.join(DIST, "ru", "index.html");
   return path.join(DIST, route.replace(/^\//, "").replace(/\/$/, ""), "index.html");
+};
+
+const localeOf = (route) => (route === "/ru" || route.startsWith("/ru/") ? "ru" : "en");
+const isGameRoute = (route) => {
+  const bare = route.startsWith("/ru/") ? route.slice(3) : route;
+  return bare.startsWith("/game/");
 };
 
 const waitForPreview = async () => {
@@ -167,23 +189,32 @@ try {
     throw new Error("dist/index.html is already prerendered. Run vite build before this script.");
   }
   await writeFile(path.join(DIST, "spa.html"), shell);
+  await writeFile(path.join(DIST, "404.html"), shell);
 
   const routes = routeList(await loadRoutes());
   // Keep the Vite shell in place until every other URL is captured.
   const ordered = [...routes.filter((route) => route !== "/"), "/"];
-  const startedAt = Date.now();
   await waitForPreview();
   const browser = await chromium.launch();
-  const context = await browser.newContext({ locale: "ru-RU" });
+  const contexts = {
+    en: await browser.newContext({ locale: "en-US" }),
+    ru: await browser.newContext({ locale: "ru-RU" }),
+  };
   const failures = [];
   const written = [];
+  const budgetStarted = Object.fromEntries(LOCALES.map((locale) => [locale, 0]));
 
   for (const route of ordered) {
-    if (route.startsWith("/game/") && Date.now() - startedAt > GAME_BUDGET_MS) {
-      console.log(`skipped ${route}: game budget`);
-      continue;
+    const locale = localeOf(route);
+    if (isGameRoute(route)) {
+      if (!budgetStarted[locale]) budgetStarted[locale] = Date.now();
+      const elapsed = Date.now() - budgetStarted[locale];
+      if (elapsed > GAME_BUDGET_MS) {
+        console.log(`skipped ${route}: game budget for ${locale} (${elapsed}ms)`);
+        continue;
+      }
     }
-    const page = await context.newPage();
+    const page = await contexts[locale].newPage();
     try {
       await page.goto(`${PREVIEW_ORIGIN}${route}`, { waitUntil: "domcontentloaded", timeout: 45000 });
       await page.waitForSelector('[data-seo-ready="true"]', { timeout: 45000 });
@@ -204,6 +235,14 @@ try {
     }
   }
 
+  await Promise.all(Object.values(contexts).map((context) => context.close()));
+
+  for (const locale of LOCALES) {
+    if (budgetStarted[locale]) {
+      console.log(`game budget ${locale}: ${Date.now() - budgetStarted[locale]}ms (limit ${GAME_BUDGET_MS}ms)`);
+    }
+  }
+
   await browser.close();
   const documents = sitemapDocuments(written);
   await Promise.all(
@@ -214,7 +253,7 @@ try {
     console.error(failures.join("\n"));
     process.exitCode = 1;
   } else {
-    console.log(`prerendered ${routes.length} urls`);
+    console.log(`prerendered ${written.length} urls across ${LOCALES.join(", ")}`);
   }
 } finally {
   preview.kill("SIGTERM");

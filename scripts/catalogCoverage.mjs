@@ -1,4 +1,4 @@
-const GAME_HREF = /href="(?:https:\/\/gamecollection-ff71a\.web\.app)?\/game\/(\d+)\//g;
+const GAME_HREF = /href="(?:https:\/\/gamecollection-ff71a\.web\.app)?(?:\/ru)?\/game\/(\d+)\//g;
 const SITEMAP_LOC = /<loc>[^<]*\/game\/(\d+)\//g;
 
 export const gameIdsInHtml = (html) => new Set([...html.matchAll(GAME_HREF)].map((match) => match[1]));

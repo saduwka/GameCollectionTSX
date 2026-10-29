@@ -4,6 +4,10 @@ Disallow: /profile
 Disallow: /me
 Disallow: /compare
 Disallow: /collection$
+Disallow: /ru/profile
+Disallow: /ru/me
+Disallow: /ru/compare
+Disallow: /ru/collection$
 Disallow: /spa.html
 
 Sitemap: https://gamecollection-ff71a.web.app/sitemap-index.xml

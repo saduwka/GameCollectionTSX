@@ -52,7 +52,8 @@ const GameFilters: React.FC<GameFiltersProps> = ({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [isRolling, setIsRolling] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [narrow] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches);
+  const [isCollapsed, setIsCollapsed] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches);
 
   const years = Array.from(
     { length: new Date().getFullYear() - 1979 },
@@ -122,7 +123,25 @@ const GameFilters: React.FC<GameFiltersProps> = ({
 
   return (
     <div className={styles.filters}>
-      <div className={styles.topRow}>
+      {narrow && (
+        <div className={styles.compactBar}>
+          <label className={styles.compactSort}>
+            <span>{t("catalog.filters.sort_label")}</span>
+            <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className={styles.collapseButton} onClick={() => setIsCollapsed((open) => !open)} aria-expanded={!isCollapsed}>
+            {t("catalog.filters.filters_count", { count: activeFilterCount })}
+          </button>
+          <button type="button" className={styles.surpriseButton} onClick={handleSurpriseMe} disabled={isRolling}>
+            {isRolling ? t("recommendations.refreshing") : t("catalog.filters.surprise_me")}
+          </button>
+        </div>
+      )}
+      <div className={`${styles.topRow} ${narrow ? styles.desktopOnly : ""}`}>
         <div className={styles.sortGroup}>
           <span className={styles.sortLabel}>{t('catalog.filters.sort_label')}</span>
           <div className={styles.opts}>
@@ -167,7 +186,7 @@ const GameFilters: React.FC<GameFiltersProps> = ({
 
       <div
         id="filters-body"
-        className={`${styles.body} ${isCollapsed ? styles.bodyHidden : ""}`}
+        className={`${styles.body} ${isCollapsed ? styles.bodyHidden : ""} ${narrow && !isCollapsed ? styles.sheet : ""}`}
       >
         <div className={styles.selectGroup}>
           <div className={styles.yearRow}>
@@ -255,6 +274,11 @@ const GameFilters: React.FC<GameFiltersProps> = ({
             })}
           </div>
         </div>
+        {narrow && !isCollapsed && (
+          <button type="button" className={styles.showGames} onClick={() => setIsCollapsed(true)}>
+            {t("catalog.filters.show_games", { count: totalCount ?? 0 })}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -103,8 +103,8 @@ export interface RawGame {
   esrb_rating?: { name: string; slug?: string } | null;
   stores?: {
     id: number;
-    url: string;
-    store_id: number;
+    url?: string;
+    store_id?: number;
     store?: { id?: number; name?: string; slug?: string; domain?: string };
   }[];
 }
@@ -122,12 +122,12 @@ export interface RawMovie {
 
 export interface RawStore {
   id: number;
-  url: string;
+  url?: string;
   store_id: number;
-  store: {
-    name: string;
-    slug: string;
-    domain: string;
+  store?: {
+    name?: string;
+    slug?: string;
+    domain?: string;
   };
 }
 

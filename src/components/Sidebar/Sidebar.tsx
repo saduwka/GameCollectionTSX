@@ -8,7 +8,7 @@ import LoginButton from "../LoginButton/LoginButton";
 import LogoutButton from "../LogoutButton/LogoutButton";
 import LanguageSwitcher from "../LanguageSwitcher/LanguageSwitcher";
 import styles from "./Sidebar.module.scss";
-import { aboutPath, faqPath, gamesPath, platformsPath } from "../../seo/canonicalUrl";
+import { useLocalePaths } from "../../hooks/useLocalePaths";
 import logo from "../../assets/logo/logo.svg";
 import { SITE_NAME } from "../../site";
 
@@ -20,11 +20,12 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const paths = useLocalePaths();
   const { searchQuery, setSearchQuery } = useContext(SearchContext)!;
   const { user } = useAuth();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
-  // Закрытие по Esc + перевод фокуса на close-button при открытии
+  // Close on Esc and move focus to the close button when opened
   useEffect(() => {
     if (!isOpen) return;
 
@@ -36,11 +37,11 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     };
     document.addEventListener("keydown", handleKey);
 
-    // Блокируем скролл body, пока сайдбар открыт
+    // Lock body scroll while the sidebar is open
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Фокус на кнопку «закрыть» — точка входа клавиатурной навигации
+    // Focus the close button as the keyboard entry point
     closeBtnRef.current?.focus();
 
     return () => {
@@ -52,7 +53,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const handleSearchSubmit = (e?: React.FormEvent): void => {
     e?.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/search?query=${encodeURIComponent(searchQuery)}`);
+      navigate(`${paths.search}?query=${encodeURIComponent(searchQuery)}`);
       onClose();
     }
   };
@@ -85,7 +86,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         aria-hidden={!isOpen}
       >
         <div className={styles.sidebarHeader}>
-          <Link to="/" className={styles.logoWrapper} onClick={onClose}>
+          <Link to={paths.home} className={styles.logoWrapper} onClick={onClose}>
             <img src={logo} alt="" className={styles.logo} />
             <span className={styles.brandName}>{SITE_NAME}</span>
           </Link>
@@ -104,7 +105,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           <div className={styles.userSection}>
             {user ? (
               <div className={styles.userInfo}>
-                <Link to="/profile" className={styles.profileLink} onClick={onClose}>
+                <Link to={paths.profile} className={styles.profileLink} onClick={onClose}>
                   <img
                     src={user.photoURL || ""}
                     alt=""
@@ -139,30 +140,30 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             />
           </form>
 
-          <nav className={styles.navLinks} aria-label="Основная навигация">
-            <Link to="/" className={styles.navLink} onClick={onClose}>
+          <nav className={styles.navLinks} aria-label={t("common.main_menu")}>
+            <Link to={paths.home} className={styles.navLink} onClick={onClose}>
               {t('common.home')}
             </Link>
-            <Link to={gamesPath()} className={styles.navLink} onClick={onClose}>
+            <Link to={paths.games} className={styles.navLink} onClick={onClose}>
               {t('common.games')}
             </Link>
-            <Link to={platformsPath()} className={styles.navLink} onClick={onClose}>
+            <Link to={paths.platforms} className={styles.navLink} onClick={onClose}>
               {t('common.platforms')}
             </Link>
-            <Link to={aboutPath()} className={styles.navLink} onClick={onClose}>
+            <Link to={paths.about} className={styles.navLink} onClick={onClose}>
               {t("common.about")}
             </Link>
-            <Link to={faqPath()} className={styles.navLink} onClick={onClose}>
+            <Link to={paths.faq} className={styles.navLink} onClick={onClose}>
               {t("common.faq")}
             </Link>
-            <Link to="/match" className={styles.navLink} onClick={onClose}>
+            <Link to={paths.match} className={styles.navLink} onClick={onClose}>
               {t('common.game_match')}
             </Link>
-            <Link to="/me" className={styles.navLink} onClick={onClose}>
+            <Link to={paths.me} className={styles.navLink} onClick={onClose}>
               {t('common.recommendations')}
             </Link>
             {user && (
-              <Link to="/collection" className={styles.navLink} onClick={onClose}>
+              <Link to={paths.collection} className={styles.navLink} onClick={onClose}>
                 {t('common.my_collection')}
               </Link>
             )}

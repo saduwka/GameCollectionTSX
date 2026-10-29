@@ -1,5 +1,6 @@
 // FILE: src/components/PlatformCard/PlatformCard.tsx
 import React, { useState } from 'react';
+import { useTranslation } from "react-i18next";
 import styles from './PlatformCard.module.scss';
 
 interface PlatformCardProps {
@@ -11,7 +12,7 @@ interface PlatformCardProps {
   };
 }
 
-// Палитра градиентов для fallback — детерминированно выбирается по id
+// Fallback gradient palette — picked deterministically by id
 const FALLBACK_GRADIENTS: [string, string][] = [
   ['#667eea', '#764ba2'],
   ['#f093fb', '#f5576c'],
@@ -24,13 +25,14 @@ const FALLBACK_GRADIENTS: [string, string][] = [
 ];
 
 const PlatformCard: React.FC<PlatformCardProps> = ({ platform }) => {
+  const { t } = useTranslation();
   const [imgFailed, setImgFailed] = useState(false);
 
   const hasImage = !!platform.image_background && !imgFailed;
   const gradientIndex = platform.id % FALLBACK_GRADIENTS.length;
   const [gradFrom, gradTo] = FALLBACK_GRADIENTS[gradientIndex];
 
-  // Берём первую букву имени; на всякий случай — fallback "?"
+  // First letter of the name; "?" if empty
   const initial = platform.name?.trim().charAt(0).toUpperCase() || '?';
 
   return (
@@ -49,7 +51,7 @@ const PlatformCard: React.FC<PlatformCardProps> = ({ platform }) => {
         <div
           className={styles.platformCardFallback}
           style={{ background: `linear-gradient(135deg, ${gradFrom} 0%, ${gradTo} 100%)` }}
-          aria-label={`${platform.name} — изображение недоступно`}
+          aria-label={`${platform.name} — ${t("common.image_unavailable")}`}
           role="img"
         >
           <span className={styles.fallbackInitial}>{initial}</span>
@@ -71,7 +73,12 @@ const PlatformCard: React.FC<PlatformCardProps> = ({ platform }) => {
       <div className={styles.platformInfo}>
         <h3 className={styles.platformName}>{platform.name}</h3>
         {platform.games_count && (
-          <p className={styles.gamesCount}>{platform.games_count.toLocaleString()} games</p>
+          <p className={styles.gamesCount}>
+            {t("platforms_page.games_count", {
+              count: platform.games_count,
+              formatted: platform.games_count.toLocaleString(),
+            })}
+          </p>
         )}
       </div>
     </div>

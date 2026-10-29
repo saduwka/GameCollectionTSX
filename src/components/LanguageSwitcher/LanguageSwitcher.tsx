@@ -1,24 +1,35 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import styles from './LanguageSwitcher.module.scss';
+import React from "react";
+import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  localeFromPath,
+  localizePath,
+  stripLocale,
+  writePreferredLocale,
+  type Locale,
+} from "../../i18n/locales";
+import styles from "./LanguageSwitcher.module.scss";
 
 const LanguageSwitcher: React.FC = () => {
-  const { i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const locale = localeFromPath(pathname);
+  const next: Locale = locale === "ru" ? "en" : "ru";
 
   const toggleLanguage = () => {
-    const nextLng = i18n.language.startsWith('ru') ? 'en' : 'ru';
-    i18n.changeLanguage(nextLng);
+    writePreferredLocale(next);
+    navigate(`${localizePath(stripLocale(pathname), next)}${search}${hash}`);
   };
 
-  const currentLang = i18n.language.startsWith('ru') ? 'RU' : 'EN';
-
   return (
-    <button 
-      className={styles.switcher} 
+    <button
+      type="button"
+      className={styles.switcher}
       onClick={toggleLanguage}
-      title={currentLang === 'RU' ? 'Switch to English' : 'Переключить на русский'}
+      title={t("language.switch_title")}
     >
-      {currentLang}
+      {locale === "ru" ? "RU" : "EN"}
     </button>
   );
 };

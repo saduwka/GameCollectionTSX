@@ -20,7 +20,7 @@ export const fetchGames = async (
     ordering,
   };
 
-  // Год: отдельные year + yearTo (новый), либо legacy "YYYY,YYYY", либо один год
+  // Year: year + yearTo, legacy "YYYY,YYYY", or a single year
   if (year && /^\d{4}-\d{2}-\d{2},\d{4}-\d{2}-\d{2}$/.test(year)) {
     params.dates = year;
   } else if (year && yearTo) {
@@ -41,7 +41,7 @@ export const fetchGames = async (
 
   return {
     games: data.results
-      .filter((raw: RawGame) => /[A-Za-zА-Яа-яЁё]/.test(raw.name))
+      .filter((raw: RawGame) => /\p{L}/u.test(raw.name))
       .map(normalizeGame),
     nextPageUrl: data.next,
     prevPageUrl: data.previous,

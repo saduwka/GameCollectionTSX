@@ -1,22 +1,20 @@
 // FILE: src/services/match/feedAlgorithm.ts
-// Алгоритм подбора следующих карточек для свайпа.
-// Реактивный: учится на последних N свайпах, сдвигая выдачу к жанрам/тегам, которые юзер лайкает.
+// Ranks the next swipe cards.
+// Reactive: learns from the last N swipes and biases toward liked genres/tags.
 
 import type { Game } from "../../types/game";
 import type { SwipeRecord } from "./swipeStore";
 
 const RECENT_SWIPES_WINDOW = 20;
 const LIKE_WEIGHT = 1.2;
-const DISLIKE_WEIGHT = -2.5; // дизлайк весит значительно больше
-const RANDOM_NOISE = 0.1; // чуть меньше случайности для более точного соответствия
+const DISLIKE_WEIGHT = -2.5; // dislike weighs more than like
+const RANDOM_NOISE = 0.1; // light noise for variety without drowning the signal
 
 export interface GenreScore {
   [genre: string]: number;
 }
 
-/**
- * Считает веса жанров и тегов по последним N свайпам.
- */
+/** Builds genre/tag weights from the last N swipes. */
 export const computeTasteProfile = (swipes: SwipeRecord[]): {
   genreScores: GenreScore;
   tagScores: GenreScore;
@@ -38,9 +36,7 @@ export const computeTasteProfile = (swipes: SwipeRecord[]): {
   return { genreScores, tagScores };
 };
 
-/**
- * Считает score для одной игры на основе профиля вкуса.
- */
+/** Scores one game against the taste profile. */
 const scoreGame = (
   game: Game,
   genreScores: GenreScore,
@@ -48,16 +44,16 @@ const scoreGame = (
 ): number => {
   let score = 0;
 
-  // Базовый рейтинг RAWG и Metacritic как основа качества
+  // RAWG rating and Metacritic as a quality base
   const qualityScore = (game.rating || 0) * 0.4 + (game.metacritic ? game.metacritic / 20 : 0);
   score += qualityScore;
 
-  // Бонус за совпадение жанров
+  // Genre match bonus
   for (const g of game.genres || []) {
     score += genreScores[g] || 0;
   }
 
-  // Бонус за совпадение тегов (теперь весят больше)
+  // Tag match bonus (slightly stronger relative weight)
   const gameTags = (game as Game & { tags?: { name: string }[] }).tags;
   if (gameTags) {
     for (const t of gameTags) {
@@ -65,15 +61,15 @@ const scoreGame = (
     }
   }
 
-  // Случайность для разнообразия
+  // Noise for diversity
   score += (Math.random() - 0.5) * RANDOM_NOISE;
 
   return score;
 };
 
 /**
- * Принимает пул игр и историю свайпов — возвращает отсортированный по релевантности список.
- * Включает жесткую фильтрацию качества.
+ * Takes a game pool and swipe history; returns a relevance-sorted list.
+ * Applies a hard quality filter first.
  */
 export const rankFeed = (
   pool: Game[],
@@ -83,19 +79,19 @@ export const rankFeed = (
   const swipedIds = new Set(swipes.map((s) => String(s.gameId)));
   const excludedStrings = new Set(Array.from(excludeIds).map((id) => String(id)));
   
-  // ФИЛЬТРАЦИЯ КАЧЕСТВА
+  // Quality filter
   const candidates = pool.filter(
     (g) => {
       const gIdStr = String(g.id);
       
-      // Базовые проверки
+      // Basics
       if (swipedIds.has(gIdStr) || excludedStrings.has(gIdStr) || !g.background_image) {
         return false;
       }
 
-      // Проверка качества: рейтинг не ниже 3.0 (если есть) и наличие отзывов
+      // Drop very low ratings when a rating exists
       const minRating = g.rating || 0;
-      if (minRating > 0 && minRating < 2.5) return false; // Совсем плохие игры не берем
+      if (minRating > 0 && minRating < 2.5) return false;
       
       return true;
     }
@@ -105,7 +101,7 @@ export const rankFeed = (
   const hasProfile = Object.keys(genreScores).length > 0 || Object.keys(tagScores).length > 0;
 
   if (!hasProfile) {
-    // Для новичков: приоритет играм с Metacritic и высоким рейтингом
+    // New users: prefer Metacritic + high RAWG rating
     return [...candidates].sort(
       (a, b) => {
         const scoreA = (a.rating || 0) + (a.metacritic ? a.metacritic / 20 : 0);
@@ -120,9 +116,7 @@ export const rankFeed = (
   );
 };
 
-/**
- * Топ-3 жанра по позитивному score. Для отображения "профиля вкуса".
- */
+/** Top genres by positive score — for a taste-profile display. */
 export const getTopGenres = (swipes: SwipeRecord[], limit = 3): string[] => {
   const { genreScores } = computeTasteProfile(swipes);
   return Object.entries(genreScores)

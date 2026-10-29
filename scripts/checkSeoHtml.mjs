@@ -54,7 +54,10 @@ const checkBrand = (html, file) => {
   const names = [...html.matchAll(/<meta\b[^>]*\bproperty="og:site_name"[^>]*>/gi)];
   const value = names[0]?.[0].match(/\bcontent="([^"]*)"/)?.[1] ?? "";
   if (names.length !== 1 || value !== "Gamevening") problems.push(`og:site_name ${names.length} ${value}`);
-  const about = path.resolve(file) === path.join(DIST, "about", "index.html");
+  const resolved = path.resolve(file);
+  const about =
+    resolved === path.join(DIST, "about", "index.html") ||
+    resolved === path.join(DIST, "ru", "about", "index.html");
   if (!about && html.includes("PlayHub")) problems.push("PlayHub");
   if (about && !html.includes("PlayHub")) problems.push("about missing PlayHub");
   return problems;
@@ -89,9 +92,15 @@ const assertGameDescriptions = async () => {
     throw new Error(`duplicate game descriptions: ${collisions.map((row) => row.id).join(", ")}`);
   }
   const gta = rows.find((row) => row.id === "3498");
-  if (!gta?.description.includes("Платформы:")) throw new Error("GTA V description has no platforms");
+  if (!gta?.description.includes("Platforms:") && !gta?.description.includes("Платформы:")) {
+    throw new Error("GTA V description has no platforms");
+  }
   const takesTwo = await readFile(path.join(dir, "455597", "index.html"), "utf8");
   if (!takesTwo.includes('href="/collections/coop-pc/"')) throw new Error("It Takes Two has no coop collection link");
+  const gtaRu = await readFile(path.join(DIST, "ru", "game", "3498", "index.html"), "utf8").catch(() => "");
+  if (gtaRu && !descriptionOf(gtaRu).includes("Платформы:")) {
+    throw new Error("RU GTA V description has no platforms");
+  }
 };
 
 const main = async () => {

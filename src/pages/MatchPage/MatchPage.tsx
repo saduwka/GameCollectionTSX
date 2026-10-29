@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { gamePath } from "../../seo/canonicalUrl";
+import { collectionShelfPath, gamePath, profilePath } from "../../seo/canonicalUrl";
 import { useAuth } from "../../context/AuthContext";
 import { fetchGames } from "../../services/games/fetchGames";
 import { isSafeCandidate, MIN_RATINGS } from "../../services/recommendations/safeCandidate";
@@ -373,9 +373,9 @@ const MatchPage = () => {
                 {t("match.empty_state")} {user ? t("match.check_collection") : t("match.login_hint")}
               </p>
               {user ? (
-                <Link to="/collection" className={styles.primaryBtn}>{t("common.my_collection")}</Link>
+                <Link to={collectionShelfPath()} className={styles.primaryBtn}>{t("common.my_collection")}</Link>
               ) : (
-                <Link to="/profile" className={styles.primaryBtn}>{t("auth.login_google")}</Link>
+                <Link to={profilePath()} className={styles.primaryBtn}>{t("auth.login_google")}</Link>
               )}
               <button className={styles.ghostBtn} onClick={handleResetSwipes}>{t("common.clear")}</button>
             </div>
@@ -436,14 +436,14 @@ const MatchPage = () => {
           <p className={styles.matchDescription}>{t("match.description")}</p>
           {!user && totalSwipes >= 3 && (
             <div className={styles.guestHint}>
-              <Link to="/profile">{t("auth.login_google")}</Link>
+              <Link to={profilePath()}>{t("auth.login_google")}</Link>
               <span> {t("match.login_hint")}</span>
             </div>
           )}
           {totalSwipes > 0 && (
             <div className={styles.footerRow}>
               {user && likeCount > 0 && (
-                <Link to="/collection" className={styles.linkBtn}>
+                <Link to={collectionShelfPath()} className={styles.linkBtn}>
                   {t("match.like")} ({likeCount}) →
                 </Link>
               )}

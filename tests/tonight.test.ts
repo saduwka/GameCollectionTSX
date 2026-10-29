@@ -84,6 +84,16 @@ describe("tonight pool", () => {
     assert.equal(ranked.length, 0);
   });
 
+  it("does not promise credits for an open-world game that fits the clock", () => {
+    const pool = assemblePool(
+      [{ ...fixture(1, ["open-world"], { playtime: 2 })[0], id: 12, ratings_count: 400 }],
+      RECIPES.finish,
+    );
+    const ranked = rankTonight(pool, RECIPES.finish, 120, { exclude: [], seen: [] });
+    assert.equal(ranked[0]?.reasons.includes("time:evening"), false);
+    assert.equal(ranked[0]?.reasons.includes("time:sessions"), true);
+  });
+
   it("drops a shelf game that is not on the selected platform", () => {
     const n64 = { id: 83, name: "Ocarina", status: "Backlog", tags: ["short"], playtime: 7, platforms: [83] };
     const pc = { id: 4, name: "On PC", status: "Backlog", tags: ["short"], playtime: 7, platforms: [4] };

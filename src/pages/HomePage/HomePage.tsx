@@ -4,8 +4,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import PageMeta from "../../components/PageMeta/PageMeta";
 import JsonLd, { websiteJsonLd } from "../../components/JsonLd/JsonLd";
-import { collections } from "../../data/collections";
-import { collectionPath, gamePath, gamesPath, genrePath, platformsPath } from "../../seo/canonicalUrl";
+import { collectionsForLocale, type CollectionLocale } from "../../data/collections";
+import { isLocale } from "../../i18n/locales";
+import { collectionPath, gamePath, gamesPath, genrePath, matchPath, mePath, platformsPath, searchPath } from "../../seo/canonicalUrl";
 import { SITE_NAME, SITE_ORIGIN } from "../../site";
 import { genres as listedGenres } from "../../../scripts/publicLinks.mjs";
 import ErrorState from "../../components/ui/ErrorState";
@@ -16,11 +17,14 @@ import { hydrateShelfTags } from "../../services/collection/hydrateShelf";
 import { collectionKeys } from "../../services/collection/queryKeys";
 import { fetchTonight } from "../../services/recommendations/fetchTonight";
 import { markSeen, readSeen } from "../../services/recommendations/seenStore";
-import { composeTonight, type Mood, type ReasonCode, type TonightGame, type TonightTime } from "../../services/recommendations/tonightScore";
+import { LONG_SESSION_TAGS, composeTonight, type Mood, type ReasonCode, type TonightGame, type TonightTime } from "../../services/recommendations/tonightScore";
 import { track } from "../../services/analytics/track";
 import { FAMILY_MODELS, gamesOnPlatform } from "../../services/platforms/deviceModel";
 import { getAllSwipes } from "../../services/match/swipeStore";
 import { useMyDevices } from "../../hooks/useMyDevices";
+import { savePendingTicket } from "../../services/plays/pendingTicket";
+import TicketFollowUp from "../../components/TicketFollowUp/TicketFollowUp";
+import ShareTicket from "../../components/ShareTicket/ShareTicket";
 import BoardingPass from "./BoardingPass";
 import styles from "./HomePage.module.scss";
 
@@ -40,6 +44,11 @@ const monthsOnShelf = (addedAt?: number) => Math.max(1, Math.round((Date.now() -
 
 const HomePage = () => {
   const { t, i18n } = useTranslation();
+  const locale: CollectionLocale = isLocale(i18n.language)
+    ? i18n.language
+    : i18n.language.startsWith("en")
+      ? "en"
+      : "ru";
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const hydrated = useRef(false);
@@ -53,6 +62,7 @@ const HomePage = () => {
   const [time, setTime] = useState<TonightTime>(120);
   const [plat, setPlat] = useState<(typeof PLATS)[number]>("pc");
   const [modelId, setModelId] = useState<number | null>(null);
+  const [otherModel, setOtherModel] = useState(false);
   const [openPlatforms, setOpenPlatforms] = useState(false);
   const [mood, setMood] = useState<Mood>("finish");
   const [index, setIndex] = useState(0);
@@ -70,7 +80,7 @@ const HomePage = () => {
     setSeen(readSeen());
     setIndex(0);
     setExhausted(false);
-  }, [mood, time, plat, openPlatforms]);
+  }, [mood, time, plat, openPlatforms, otherModel]);
 
   useEffect(() => {
     if (!user || hydrated.current || collection.length === 0) return;
@@ -92,7 +102,7 @@ const HomePage = () => {
   }, [deviceIds]);
 
   const models = FAMILY_MODELS[plat] ?? [];
-  const concreteId = plat === "deck" || openPlatforms ? null : modelId ?? models[0]?.id ?? PLATFORMS[plat][0];
+  const concreteId = plat === "deck" || openPlatforms || otherModel ? null : modelId ?? models[0]?.id ?? PLATFORMS[plat][0];
   const platforms = useMemo(() => (concreteId ? [concreteId] : []), [concreteId]);
   const exclude = collection.map((game) => game.id).slice(0, 200);
 
@@ -146,11 +156,12 @@ const HomePage = () => {
     const lines: string[] = [];
     const override = whyOverrides[game.id];
     if (override) lines.push(i18n.language.startsWith("en") ? override.en : override.ru);
+    const finishable = game.playtime > 0 && game.playtime * 60 <= time && !game.tags.some((tag) => LONG_SESSION_TAGS.has(tag));
     for (const code of game.reasons) {
       if (lines.length >= 2) break;
       if (code === "shelf:age") continue;
-      if (code === "time:evening" && !(game.playtime > 0 && game.playtime * 60 <= time)) {
-        lines.push(t("landing.len_parts", { count: game.playtime || 1 }));
+      if ((code === "time:evening" || code === "time:sessions" || code === "time:sessional" || code === "time:long") && !finishable) {
+        lines.push(t("landing.sessions", { count: Math.round(time / 60) }));
         continue;
       }
       lines.push(reasonText(code, game, months));
@@ -159,10 +170,11 @@ const HomePage = () => {
   };
 
   const lengthLabel = (game: TonightGame) => {
-    const fits = game.playtime > 0 && game.playtime * 60 <= time;
+    const long = game.tags.some((tag) => LONG_SESSION_TAGS.has(tag));
+    const fits = game.playtime > 0 && game.playtime * 60 <= time && !long;
     if (fits && game.playtime <= 2) return t("landing.len_min", { count: Math.round(game.playtime * 60) });
     if (fits) return t("landing.len_short", { count: game.playtime });
-    if (game.playtime > 0) return t("landing.len_parts", { count: game.playtime });
+    if (game.playtime > 0) return t("landing.sessions", { count: Math.round(time / 60) });
     return t("landing.len_parts", { count: 0 });
   };
 
@@ -226,6 +238,8 @@ const HomePage = () => {
         </h1>
       </div>
 
+      <TicketFollowUp />
+
       <div className={styles.row}>
         <span className={styles.key}>{t("landing.time")}</span>
         <div className={styles.opts}>
@@ -257,6 +271,7 @@ const HomePage = () => {
               onClick={() => {
                 setOpenPlatforms(false);
                 setPlat(value);
+                setOtherModel(false);
                 const next = FAMILY_MODELS[value]?.[0]?.id ?? (value === "deck" ? null : PLATFORMS[value][0]);
                 setModelId(next);
                 if (next) {
@@ -272,15 +287,16 @@ const HomePage = () => {
       </div>
       {models.length > 1 && (
         <div className={styles.row}>
-          <span className={styles.key}>{t("landing.platform")}</span>
+          <span className={styles.key}>{t("landing.model")}</span>
           <div className={styles.opts}>
             {models.map((model) => (
               <button
                 key={model.id}
                 type="button"
                 className={styles.opt}
-                aria-pressed={concreteId === model.id}
+                aria-pressed={!otherModel && concreteId === model.id}
                 onClick={() => {
+                  setOtherModel(false);
                   setModelId(model.id);
                   track("ticket_platform_select", { platform_id: model.id });
                   void save([{ id: model.id, name: t(`landing.model_${model.key}`) }]);
@@ -289,13 +305,21 @@ const HomePage = () => {
                 {t(`landing.model_${model.key}`)}
               </button>
             ))}
+            <button
+              type="button"
+              className={styles.opt}
+              aria-pressed={otherModel}
+              onClick={() => setOtherModel(true)}
+            >
+              {t("landing.model_other")}
+            </button>
           </div>
         </div>
       )}
       {plat === "deck" && <p className={styles.rules}>{t("landing.deck_check")}</p>}
       {(collection.length > 0 || getAllSwipes().some((swipe) => swipe.action === "like")) && (
         <p className={styles.rules}>
-          <Link to="/me">{t("landing.more_for_you")}</Link>
+          <Link to={mePath()}>{t("landing.more_for_you")}</Link>
         </p>
       )}
       <div className={styles.row}>
@@ -357,7 +381,21 @@ const HomePage = () => {
             <Link
               className={styles.go}
               to={gamePath(ticket.id)}
-              onClick={() => track("game_open", { game_id: ticket.id, from: "ticket" })}
+              onClick={() => {
+                track("game_open", { game_id: ticket.id, from: "ticket" });
+                track("ticket_accept", { game_id: ticket.id, mood, time });
+                savePendingTicket({
+                  gameId: ticket.id,
+                  name: ticket.name,
+                  mood,
+                  minutes: time,
+                  issuedAt: new Date().toISOString(),
+                  cover: ticket.background_image || undefined,
+                  genres: ticket.genres?.length ? ticket.genres.slice(0, 8) : undefined,
+                  platformId: concreteId ?? undefined,
+                  platformName: openPlatforms ? undefined : t(`landing.plat_${plat}`),
+                });
+              }}
             >
               {t("landing.take")}
               <span>{t("landing.open")}</span>
@@ -374,6 +412,15 @@ const HomePage = () => {
             <button type="button" className={styles.alt} onClick={copyTicket}>
               {copied ? t("landing.copied") : t("landing.copy")}
             </button>
+            <ShareTicket
+              gameName={ticket.name}
+              coverUrl={ticket.background_image || undefined}
+              minutes={time}
+              moodLabel={t(`landing.mood_${mood}`)}
+              platformLabel={openPlatforms ? t("landing.platform") : t(`landing.plat_${plat}`)}
+              sharePath={gamePath(ticket.id)}
+              mood={mood}
+            />
             {exhausted ? <p className={styles.rules}>{t("tonight.thats_all")}</p> : null}
           </div>
         </div>
@@ -417,15 +464,15 @@ const HomePage = () => {
         <p>{t("landing.about_3")}</p>
         <p className={styles.paths}>
           <Link to={gamesPath()}>{t("common.catalog")}</Link>
-          <Link to="/match">{t("common.game_match")}</Link>
-          <Link to="/search">{t("common.find_game")}</Link>
+          <Link to={matchPath()}>{t("common.game_match")}</Link>
+          <Link to={searchPath()}>{t("common.find_game")}</Link>
         </p>
       </section>
 
       <section className={styles.about}>
         <h2 className={styles.moreTitle}>{t("landing.picks")}</h2>
         <div className={styles.paths}>
-          {collections.map((collection) => (
+          {collectionsForLocale(locale).map((collection) => (
             <Link
               key={collection.slug}
               to={collectionPath(collection.slug)}

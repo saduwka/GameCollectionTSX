@@ -8,36 +8,40 @@ import {
   type PanInfo,
 } from "framer-motion";
 import type { Game } from "../../types/game";
+import { useTranslation } from "react-i18next";
 import { genreName } from "../../services/games/normalizeGame";
+import { localizedGenre } from "../../seo/labels";
 import styles from "./SwipeCard.module.scss";
 
 interface SwipeCardProps {
   game: Game;
-  /** Глубина в стопке: 0 — верхняя (активная), 1 — следующая, 2 — третья. Влияет на масштаб/смещение. */
+  /** Stack depth: 0 = top (active), 1 = next, 2 = third. Affects scale/offset. */
   stackIndex: number;
-  /** Срабатывает, когда карточку увели за пределы порога. */
+  /** Fires when the card is dragged past the swipe threshold. */
   onSwiped: (direction: "left" | "right", game: Game) => void;
-  /** Если true — карточка не реагирует на drag (например, нижние). */
+  /** When true, the card ignores drag (e.g. cards under the top). */
   disabled?: boolean;
 }
 
-/** Императивный API: позволяет родителю запустить улёт карточки программно (по клику на кнопки). */
+/** Imperative API so the parent can fling the card (✕/♥ buttons). */
 export interface SwipeCardHandle {
   swipe: (direction: "left" | "right") => void;
 }
 
-const SWIPE_THRESHOLD = 120; // px — насколько надо утащить, чтобы свайп засчитался
-const VELOCITY_THRESHOLD = 500; // px/s — быстрый флик тоже свайп
+const SWIPE_THRESHOLD = 120; // px drag distance to count as a swipe
+const VELOCITY_THRESHOLD = 500; // px/s — a fast flick also counts
 
 const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
   ({ game, stackIndex, onSwiped, disabled = false }, ref) => {
+    const { i18n } = useTranslation();
+    const genre = localizedGenre(genreName(game.genres?.[0]), i18n.language.startsWith("en"));
     const x = useMotionValue(0);
     const rotate = useTransform(x, [-300, 300], [-18, 18]);
     const likeOpacity = useTransform(x, [0, 150], [0, 1]);
     const nopeOpacity = useTransform(x, [-150, 0], [1, 0]);
 
-    // Цветной тинт: при свайпе вправо → зелёный, влево → красный.
-    // Альфа растёт от 0 до 0.35 по мере драга.
+    // Color tint: right swipe → green, left → red.
+    // Alpha rises from 0 to 0.35 as the user drags.
     const greenAlpha = useTransform(x, [0, 180], [0, 0.35]);
     const redAlpha = useTransform(x, [-180, 0], [0.35, 0]);
     const greenTint = useMotionTemplate`rgba(67, 233, 123, ${greenAlpha})`;
@@ -45,7 +49,7 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
 
     const [exitX, setExitX] = useState<number>(0);
 
-    // Программный свайп — для кнопок ✕/♥. Карточка улетает в сторону с той же анимацией.
+    // Programmatic swipe for ✕/♥ — same exit animation as a drag.
     useImperativeHandle(ref, () => ({
       swipe: (direction: "left" | "right") => {
         if (direction === "right") {
@@ -69,14 +73,14 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
         setExitX(-800);
         onSwiped("left", game);
       }
-      // иначе — пружина вернёт карточку обратно
+      // otherwise the spring snaps the card back
     };
 
-    // Стек: верхняя видна полностью, следующие — масштабированы и сдвинуты вниз
+    // Stack: top card full size; cards below are scaled and shifted down
     const scale = 1 - stackIndex * 0.04;
     const y = stackIndex * 14;
 
-    // Описание: первые 180 символов без HTML-тегов
+    // Description: strip HTML (truncate happens via CSS / length elsewhere)
     const cleanDescription = (game.description || "")
       .replace(/<[^>]*>/g, "")
       .replace(/\s+/g, " ")
@@ -90,12 +94,11 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
           rotate: stackIndex === 0 ? rotate : 0,
           zIndex: 100 - stackIndex,
         }}
-        // Плавный переход между позициями в стопке: когда нижняя карточка
-        // становится верхней (stackIndex меняется 1→0), framer-motion
-        // анимирует scale и y к новым значениям.
+        // Smooth stack handoff: when a lower card becomes top (1→0),
+        // framer-motion animates scale and y to the new values.
         animate={{ scale, y }}
         transition={{ type: "spring", stiffness: 260, damping: 28 }}
-        // Exit-анимация: вылет в сторону свайпа, отрабатывает внутри AnimatePresence
+        // Exit: fly off in the swipe direction inside AnimatePresence
         exit={{
           x: exitX !== 0 ? exitX : 0,
           opacity: 0,
@@ -107,7 +110,7 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
         onDragEnd={handleDragEnd}
         whileTap={{ cursor: "grabbing" }}
       >
-        {/* Фоновое изображение */}
+        {/* Background image */}
         <div
           className={styles.bgImage}
           style={{
@@ -119,7 +122,7 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
           <div className={styles.gradient} />
         </div>
 
-        {/* Цветные тинты — только для верхней карточки */}
+        {/* Color tints — top card only */}
         {stackIndex === 0 && (
           <>
             <motion.div className={styles.tintOverlay} style={{ background: greenTint }} />
@@ -127,7 +130,7 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
           </>
         )}
 
-        {/* LIKE / NOPE индикаторы — появляются при драге */}
+        {/* LIKE / NOPE stamps — appear while dragging */}
         {stackIndex === 0 && (
           <>
             <motion.div className={`${styles.stamp} ${styles.likeStamp}`} style={{ opacity: likeOpacity }}>
@@ -138,10 +141,10 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
             </motion.div>
           </>
         )}
-        {/* Контент карточки */}
+        {/* Card content */}
         <div className={styles.content}>
           <h2 className={styles.title}>{game.name}</h2>
-          {genreName(game.genres?.[0]) && <p className={styles.description}>{genreName(game.genres?.[0])}</p>}
+          {genre && <p className={styles.description}>{genre}</p>}
           {game.platforms?.length > 0 && (
             <p className={styles.description}>
               {game.platforms.slice(0, 3).map((item) => item.platform.name).join(", ")}

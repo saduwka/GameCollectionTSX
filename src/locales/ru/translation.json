@@ -30,7 +30,6 @@
     "about": "О проекте",
     "faq": "Вопросы",
     "genres": "Жанры",
-    "platforms": "Платформы",
     "retry": "Повторить",
     "reload": "Обновить страницу",
     "find_game": "Найти игру",
@@ -41,7 +40,9 @@
     "read_more": "Читать дальше",
     "collapse": "Свернуть",
     "catalog": "Каталог",
-    "sort": "Сортировка"
+    "sort": "Сортировка",
+    "image_unavailable": "изображение недоступно",
+    "loading_game": "Загружаем игру"
   },
   "home": {
     "meta_description": "Gamevening подбирает одну игру на вечер по времени, платформе и настроению. Каталог, подборки и личная полка.",
@@ -168,7 +169,22 @@
     "settings_saved": "Настройки сохранены",
     "settings_failed": "Не удалось сохранить настройки",
     "devices_title": "Платформы",
-    "devices_hint": "Отметьте устройства, на которых играете. Выбор сохраняется сразу."
+    "devices_hint": "Отметьте устройства, на которых играете. Выбор сохраняется сразу.",
+    "favorites": {
+      "title": "4 любимые",
+      "hint": "Выберите до 4 игр из коллекции — они появятся на публичной странице.",
+      "count": "{{count}} / 4",
+      "empty": "Добавьте игры в коллекцию, чтобы выбрать любимые.",
+      "save": "Сохранить любимые"
+    }
+  },
+  "taste": {
+    "title": "Вкус",
+    "played_this_month": "{{count}} сыграно в этом месяце",
+    "top_genres": "Топ жанров: {{genres}}",
+    "main_platform": "Основная платформа: {{name}}",
+    "avg_session": "Средняя сессия: {{minutes}} мин",
+    "empty": "Пока мало данных о сессиях"
   },
   "compare": {
     "title": "Сравнение игр",
@@ -191,7 +207,9 @@
     "publishers": "Издатели",
     "year_from": "Год от:",
     "year_to": "Год до:",
-    "genres_label": "Жанры:"
+    "genres_label": "Жанры:",
+    "tags_count": "Количество тегов",
+    "hours": "{{hours}} ч"
   },
   "ui": {
     "metacritic": "Metacritic",
@@ -223,6 +241,8 @@
       "hide_filters": "Скрыть фильтры",
       "show_filters": "Показать фильтры",
       "surprise_me": "Удиви меня",
+      "filters_count": "Фильтры ({{count}})",
+      "show_games": "Показать {{count}} игр",
       "sort_label": "Сортировка",
       "results_label": "Результатов",
       "active_filters": "Фильтры",
@@ -303,6 +323,7 @@
     "reasons": {
       "time_sessional": "Один заход — около {{min}} минут, можно остановиться в любой момент",
       "time_evening": "Пройдёшь за вечер — около {{h}} ч до титров",
+      "time_sessions": "Удобно играть сессиями по ~{{h}} ч",
       "time_long": "~{{h}} ч, на несколько вечеров",
       "time_unknown": "Длина сессии не указана, но игра подходит по настроению",
       "mood_relaxing": "Тег «спокойная» — без таймеров и давления",
@@ -336,10 +357,11 @@
     "picks": "Подборки",
     "question": "Во что сегодня?",
     "pending": "Сейчас скажем.",
-    "boarding": "BOARDING",
+    "boarding": "Ищем билет",
     "departing": "Ищем игру на этот вечер",
-    "time": "Времени",
+    "time": "Время",
     "platform": "На чём",
+    "model": "Модель",
     "mood": "Настроение",
     "time_30": "30 минут",
     "time_120": "Пара часов",
@@ -356,6 +378,7 @@
     "model_series": "Series",
     "model_one": "One",
     "model_switch": "Switch",
+    "model_other": "Другая",
     "mood_calm": "Выдохнуть",
     "mood_deep": "Провалиться",
     "mood_finish": "Закрыть что-то",
@@ -379,6 +402,7 @@
     "left": "До полуночи {{hours}} ч {{minutes}} мин. Хватит на одну хорошую игру.",
     "len_min": "~{{count}} мин сессия",
     "len_short": "~{{count}} ч до титров",
+    "sessions": "Удобно играть сессиями по ~{{count}} ч",
     "len_parts": "~{{count}} ч, можно частями",
     "len_long": "~{{count}} ч, надолго",
     "rules": "Мы не показываем оценку без шкалы. Не называем жанровый скоринг искусственным интеллектом. Не считаем полку виной — это бюджет времени. Данные об играх — RAWG. Без регистрации, пока ты сам не захочешь сохранить полку.",
@@ -391,6 +415,7 @@
     "search": "Найти платформу"
   },
   "not_found": {
+    "kicker": "Билет не найден",
     "title": "Такого билета нет",
     "description": "Этой страницы нет. Возьмите билет на сегодня или откройте каталог.",
     "ticket": "Взять билет на сегодня",
@@ -423,7 +448,25 @@
   },
   "platforms_page": {
     "title": "Игровые платформы",
-    "description": "PC, PlayStation, Xbox, Nintendo, мобильные и ретро-платформы — каталог с историей, играми и фактами."
+    "description": "PC, PlayStation, Xbox, Nintendo, мобильные и ретро-платформы — каталог с историей, играми и фактами.",
+    "games_count_one": "{{formatted}} игра",
+    "games_count_few": "{{formatted}} игры",
+    "games_count_many": "{{formatted}} игр",
+    "games_count_other": "{{formatted}} игр"
+  },
+  "collections_page": {
+    "about": "О подборке",
+    "open": "Открыть игру",
+    "collections": "Подборки",
+    "other_collections": "Другие подборки",
+    "tonight": "Сегодня",
+    "unavailable": "Эта подборка пока недоступна на этом языке.",
+    "fact_fit": "Кому подойдёт",
+    "fact_session": "Сколько времени нужно на сессию",
+    "fact_evening": "Можно ли пройти за вечер",
+    "fact_platforms": "Платформы",
+    "fact_why": "Почему включили",
+    "fact_not_for": "Кому не подойдёт"
   },
   "esrb": {
     "everyone": "0+",
@@ -488,15 +531,6 @@
     "notes_saved": "Заметки сохранены!",
     "platform_set": "Платформа: {{name}}",
     "removed_from_collection": "Удалено из коллекции",
-    "collection_status": "Статус:",
-    "playing_on": "Играю на:",
-    "select_platform": "Выберите платформу...",
-    "hours_played": "Часов:",
-    "completed_at": "Дата завершения:",
-    "my_rating": "Моя оценка:",
-    "my_notes": "Заметки:",
-    "note_placeholder": "Введите Ваши мысли или прогресс...",
-    "save_note": "Сохранить",
     "remove_from_collection": "Удалить из коллекции",
     "status": {
       "Backlog": "Беклог",
@@ -561,7 +595,82 @@
       "notes_saved": "Заметки сохранены!",
       "platform_set": "Платформа: {{name}}",
       "removed_from_collection": "Удалено из коллекции",
-      "remove_failed": "Не удалось удалить игру."
-    }
+      "remove_failed": "Не удалось удалить игру.",
+      "sign_out": "Вы вышли"
+    },
+    "meta_title": "{{name}} — обзор, платформы, похожие игры"
+  },
+  "locale_banner": {
+    "text": "Эта страница есть на английском.",
+    "action": "English version",
+    "dismiss": "Закрыть"
+  },
+  "language": {
+    "switch_title": "Switch to English"
+  },
+  "seo": {
+    "platforms_line": " Платформы: {{list}}.",
+    "hours_line": " Около {{hours}} ч.",
+    "game_meta_tail": " Сколько времени займёт, на чём лучше играть и похожие игры — Gamevening.",
+    "in_collection": " В подборке «{{title}}».",
+    "youtube_review_query": "обзор игры"
+  },
+  "tags": {
+    "singleplayer": "один игрок",
+    "multiplayer": "несколько игроков",
+    "co-op": "кооператив",
+    "local-co-op": "кооператив на диване",
+    "online-co-op": "сетевой кооператив",
+    "atmospheric": "атмосфера",
+    "story": "сюжет",
+    "story-rich": "сильный сюжет",
+    "exploration": "исследование",
+    "open-world": "открытый мир",
+    "relaxing": "спокойная",
+    "difficult": "сложная",
+    "horror": "хоррор",
+    "great-soundtrack": "саундтрек",
+    "short": "короткая",
+    "linear": "линейная",
+    "fantasy": "фэнтези",
+    "science-fiction": "фантастика",
+    "comedy": "комедия",
+    "stealth": "стелс",
+    "first-person": "от первого лица",
+    "third-person": "от третьего лица"
+  },
+  "site": {
+    "tagline": "во что поиграть сегодня вечером"
+  },
+  "diary": {
+    "title": "Дневник игр",
+    "empty": "Сессий пока нет",
+    "source_ticket": "по билету",
+    "source_manual": "вручную",
+    "game_id": "Игра #{{id}}"
+  },
+  "share": {
+    "button": "Поделиться билетом",
+    "story": "Сторис",
+    "post": "Пост",
+    "copy_link": "Скопировать ссылку",
+    "copied": "Ссылка скопирована",
+    "downloaded": "Картинка сохранена · ссылка скопирована",
+    "preparing": "Готовим картинку…",
+    "kicker": "Билет на вечер",
+    "minutes": "{{count}} мин",
+    "menu_label": "Варианты шаринга",
+    "share_text": "{{name}} — сегодня вечером на {{brand}}"
+  },
+  "ticket_followup": {
+    "kicker": "Прошлым вечером",
+    "question": "Как прошёл вечер с {{name}}?",
+    "played": "Сыграл",
+    "not_started": "Не начал",
+    "disliked": "Не зашло",
+    "rating_label": "Оценка",
+    "note_placeholder": "Заметка… (до 280 символов)",
+    "save": "Сохранить",
+    "logged": "Сессия сохранена ✓"
   }
 }

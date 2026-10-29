@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { localizePath } from "../src/i18n/locales";
 import { canonicalPathname, canonicalUrl, collectionPath, gamePath } from "../src/seo/canonicalUrl";
 
 const origin = "https://gamecollection-ff71a.web.app";
@@ -23,5 +24,11 @@ describe("canonical urls", () => {
     assert.equal(canonicalPathname("/collections/relax/?utm_source=telegram"), "/collections/relax/");
     assert.equal(canonicalUrl(origin, "/collections/coop-pc"), `${origin}/collections/coop-pc/`);
     assert.equal(canonicalUrl(origin, "/"), `${origin}/`);
+  });
+
+  it("localizes paths under the /ru/ prefix", () => {
+    assert.equal(localizePath("/games/", "ru"), "/ru/games/");
+    assert.equal(canonicalPathname("/ru/games"), "/ru/games/");
+    assert.equal(gamePath(1, "ru"), "/ru/game/1/");
   });
 });

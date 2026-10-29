@@ -13,7 +13,7 @@ import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
 import LoginButton from "../../components/LoginButton/LoginButton";
-import { gamePath, gamesPath } from "../../seo/canonicalUrl";
+import { gamePath, gamesPath, matchPath, mePath } from "../../seo/canonicalUrl";
 import type { Game } from "../../types/game";
 import styles from "./CollectionPage.module.scss";
 
@@ -125,7 +125,7 @@ const CollectionPage = () => {
 
       <div className={styles.toolbar}>
         <div className={styles.statusFilters}>
-          <Link to="/me">{t("landing.more_for_you")}</Link>
+          <Link to={mePath()}>{t("landing.more_for_you")}</Link>
           {(["playing", "want", "done", "more"] as Segment[]).map((item) => (
             <button
               key={item}
@@ -167,7 +167,7 @@ const CollectionPage = () => {
           text={t("collection.empty")}
           action={
             <>
-              <Button to="/match">{t("collection.empty_action")}</Button>
+              <Button to={matchPath()}>{t("collection.empty_action")}</Button>
               <Button to={gamesPath()} variant="secondary">{t("common.catalog")}</Button>
             </>
           }

@@ -145,6 +145,78 @@
   display: flex;
   gap: 12px;
   flex-wrap: nowrap;
+
+  .filterItem {
+    flex: 1 1 50%;
+    min-width: 0;
+  }
+}
+
+.compactBar,
+.sheet,
+.showGames,
+.desktopOnly {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .desktopOnly {
+    display: none !important;
+  }
+
+  .compactBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compactSort {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .compactSort select,
+  .yearRow .selectFilter {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .yearRow .filterItem {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: none;
+  }
+
+  .sheet {
+    display: flex;
+    position: fixed;
+    z-index: 30;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: 78vh;
+    overflow: auto;
+    flex-direction: column;
+    padding: 16px 16px 24px;
+    background: var(--paper);
+    border-top: 1px solid var(--faint);
+  }
+
+  .showGames {
+    display: inline-flex;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--hot);
+    color: var(--hot-ink);
+    font-weight: 700;
+  }
 }
 
 .selectGroup {

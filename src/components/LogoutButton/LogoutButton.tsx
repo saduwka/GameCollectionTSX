@@ -3,6 +3,7 @@ import { auth } from "../../firebase";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+import { homePath } from "../../seo/canonicalUrl";
 import styles from "./LogoutButton.module.scss";
 
 const LogoutButton: React.FC = () => {
@@ -13,9 +14,9 @@ const LogoutButton: React.FC = () => {
     try {
       await signOut(auth);
       toast.success(t("auth.logout_success"));
-      navigate("/");
+      navigate(homePath());
     } catch (error) {
-      console.error("Ошибка выхода:", error);
+      console.error("Sign-out failed:", error);
       toast.error(t("auth.logout_error"));
     }
   };

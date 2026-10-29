@@ -111,13 +111,16 @@ try {
     return snap;
   };
 
+  const isLocaleOg = (url) => /\/og-(en|ru)\.svg$/.test(url || "");
   const home = await open("/");
-  if (home.ogImage) throw new Error("home kept an og:image");
+  if (home.ogImage && !isLocaleOg(home.ogImage)) throw new Error(`home kept an og:image ${home.ogImage}`);
   const collection = await open("/collections/short-evening/");
   if (!collection.crumbs.includes("/collections/short-evening/")) {
     throw new Error("breadcrumb is missing the slashed collection url");
   }
-  if (collection.ogImage) throw new Error("collection kept an og:image");
+  if (collection.ogImage && !isLocaleOg(collection.ogImage)) {
+    throw new Error(`collection kept an og:image ${collection.ogImage}`);
+  }
 
   const gameHref = await page.locator('a[href^="/game/"]').first().getAttribute("href");
   if (!gameHref) throw new Error("collection has no game link");
@@ -147,7 +150,9 @@ try {
   if (returned.title !== collection.title || returned.description !== collection.description || returned.canonical !== collection.canonical) {
     throw new Error("collection tags were not restored");
   }
-  if (returned.ogImage) throw new Error("og:image remained after leaving the game");
+  if (returned.ogImage && !isLocaleOg(returned.ogImage)) {
+    throw new Error(`og:image remained after leaving the game ${returned.ogImage}`);
+  }
 
   const directGame = await open(gameHref);
   if (!directGame.ogImage) throw new Error("direct game page has no og:image");

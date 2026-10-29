@@ -43,11 +43,16 @@ describe("robots", () => {
     assert.equal(isAllowed("/collections/relax/"), true);
     assert.equal(isAllowed("/collection/example"), true);
     assert.equal(isAllowed("/collection"), false);
+    assert.equal(isAllowed("/ru/collection"), false);
+    assert.equal(isAllowed("/ru/collections/relax/"), true);
+    assert.equal(isAllowed("/ru/collection/example"), true);
     assert.equal(isAllowed("/match"), true);
     assert.equal(isAllowed("/search"), true);
     assert.equal(isAllowed("/profile"), false);
+    assert.equal(isAllowed("/ru/profile"), false);
     assert.equal(robots.includes("Disallow: /match"), false);
     assert.equal(robots.includes("Disallow: /search"), false);
     assert.equal(robots.includes("Disallow: /collection/"), false);
+    assert.equal(robots.includes("Disallow: /ru/collection$"), true);
   });
 });

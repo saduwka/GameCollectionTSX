@@ -1,3 +1,6 @@
+import en from "../locales/en/translation.json";
+import ru from "../locales/ru/translation.json";
+
 export interface GameMetaSource {
   id: number;
   name: string;
@@ -17,27 +20,26 @@ const yearOf = (released?: string | null) => {
 const list = (values: string[] | undefined, limit: number) =>
   (values ?? []).map((item) => item.trim()).filter(Boolean).slice(0, limit);
 
+const fill = (template: string, vars: Record<string, string | number>) =>
+  Object.entries(vars).reduce(
+    (text, [key, value]) => text.replace(new RegExp(`\\{\\{\\s*${key}\\s*\\}\\}`, "g"), String(value)),
+    template,
+  );
+
 export const gameMetaDescription = (game: GameMetaSource, english: boolean) => {
+  const copy = english ? en.seo : ru.seo;
   const year = yearOf(game.released);
   const genres = list(game.genres, 2);
   const platforms = list(game.platforms, 3);
   const title = year ? `${game.name} (${year})` : game.name;
   const head = genres.length ? `${title} — ${genres.join(", ")}.` : `${title}.`;
-  const platformLine = platforms.length
-    ? english
-      ? ` Platforms: ${platforms.join(", ")}.`
-      : ` Платформы: ${platforms.join(", ")}.`
-    : "";
+  const platformLine = platforms.length ? fill(copy.platforms_line, { list: platforms.join(", ") }) : "";
   const score = game.metacritic ? ` Metacritic ${game.metacritic}.` : "";
   const hours =
-    game.playtime && game.playtime > 0 ? (english ? ` About ${game.playtime} h.` : ` Около ${game.playtime} ч.`) : "";
-  const tail = english
-    ? " How long it takes, where to play it, and similar games — Gamevening."
-    : " Сколько времени займёт, на чём лучше играть и похожие игры — Gamevening.";
+    game.playtime && game.playtime > 0 ? fill(copy.hours_line, { hours: game.playtime }) : "";
+  const tail = copy.game_meta_tail;
   const collection = game.collectionTitle
-    ? english
-      ? ` In the “${game.collectionTitle}” collection.`
-      : ` В подборке «${game.collectionTitle}».`
+    ? fill(copy.in_collection, { title: game.collectionTitle })
     : "";
   return `${head}${platformLine}${score}${hours}${tail}${collection}`.replace(/\s+/g, " ").trim();
 };

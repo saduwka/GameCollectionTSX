@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useComparison } from "../../context/ComparisonContext";
+import { comparePath } from "../../seo/canonicalUrl";
 import styles from "./ComparisonBar.module.scss";
 
 const ComparisonBar: React.FC = () => {
@@ -40,7 +41,7 @@ const ComparisonBar: React.FC = () => {
           </button>
           <button
             className={styles.compareBtn}
-            onClick={() => navigate("/compare")}
+            onClick={() => navigate(comparePath())}
           >
             {t("compare.title")}
           </button>
