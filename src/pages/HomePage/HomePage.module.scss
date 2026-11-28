@@ -108,6 +108,41 @@
   gap: 6px;
 }
 
+.phrase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.phraseInput {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--faint);
+  border-radius: var(--r-s);
+  background: transparent;
+  font-size: var(--fs-m);
+  color: var(--ink);
+
+  &::placeholder {
+    color: var(--dim);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--dim);
+  }
+}
+
+.phraseError {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--hot);
+}
+
 .opt {
   height: 40px;
   padding: 0 14px;

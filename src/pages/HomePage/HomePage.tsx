@@ -16,6 +16,7 @@ import { getUserCollection } from "../../services/collection/collectionService";
 import { hydrateShelfTags } from "../../services/collection/hydrateShelf";
 import { collectionKeys } from "../../services/collection/queryKeys";
 import { fetchTonight } from "../../services/recommendations/fetchTonight";
+import { fetchTonightIntent } from "../../services/recommendations/fetchTonightIntent";
 import { markSeen, readSeen } from "../../services/recommendations/seenStore";
 import { LONG_SESSION_TAGS, composeTonight, type Mood, type ReasonCode, type TonightGame, type TonightTime } from "../../services/recommendations/tonightScore";
 import { track } from "../../services/analytics/track";
@@ -39,6 +40,14 @@ const PLATFORMS: Record<string, number[]> = {
 const MOODS: Mood[] = ["calm", "deep", "finish", "coop"];
 const TIMES: TonightTime[] = [30, 120, 300];
 const PLATS = ["pc", "ps", "xbox", "switch", "deck"] as const;
+
+const platFromPlatformIds = (ids: number[]): (typeof PLATS)[number] | null => {
+  if (ids.some((id) => id === 187 || id === 18)) return "ps";
+  if (ids.some((id) => id === 186 || id === 1)) return "xbox";
+  if (ids.some((id) => id === 7)) return "switch";
+  if (ids.some((id) => id === 4)) return "pc";
+  return null;
+};
 
 const monthsOnShelf = (addedAt?: number) => Math.max(1, Math.round((Date.now() - (addedAt || Date.now())) / (1000 * 60 * 60 * 24 * 30)));
 
@@ -65,11 +74,43 @@ const HomePage = () => {
   const [otherModel, setOtherModel] = useState(false);
   const [openPlatforms, setOpenPlatforms] = useState(false);
   const [mood, setMood] = useState<Mood>("finish");
+  const [phrase, setPhrase] = useState("");
+  const [phrasePending, setPhrasePending] = useState(false);
+  const [phraseError, setPhraseError] = useState(false);
   const [index, setIndex] = useState(0);
   const [exhausted, setExhausted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [seen, setSeen] = useState<number[]>(() => readSeen());
+
+  const applyIntentPlatforms = (ids: number[]) => {
+    const nextPlat = platFromPlatformIds(ids);
+    if (!nextPlat) return;
+    setOpenPlatforms(false);
+    setPlat(nextPlat);
+    setOtherModel(false);
+    const next = FAMILY_MODELS[nextPlat]?.[0]?.id ?? (nextPlat === "deck" ? null : PLATFORMS[nextPlat][0]);
+    setModelId(next);
+    if (next) void save([{ id: next, name: t(`landing.plat_${nextPlat}`) }]);
+  };
+
+  const submitPhrase = async () => {
+    const text = phrase.trim();
+    if (!text || phrasePending) return;
+    setPhrasePending(true);
+    setPhraseError(false);
+    try {
+      const intent = await fetchTonightIntent(text);
+      setMood(intent.mood);
+      setTime(intent.time);
+      applyIntentPlatforms(intent.platforms);
+      track("ticket_phrase_submit", { source: intent.source, mood: intent.mood, time: intent.time });
+    } catch {
+      setPhraseError(true);
+    } finally {
+      setPhrasePending(false);
+    }
+  };
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30000);
@@ -239,6 +280,36 @@ const HomePage = () => {
       </div>
 
       <TicketFollowUp />
+
+      <div className={styles.row}>
+        <span className={styles.key}>{t("landing.phrase")}</span>
+        <div>
+          <form
+            className={styles.phrase}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submitPhrase();
+            }}
+          >
+            <input
+              className={styles.phraseInput}
+              value={phrase}
+              onChange={(event) => {
+                setPhrase(event.target.value);
+                if (phraseError) setPhraseError(false);
+              }}
+              placeholder={t("landing.phrase_placeholder")}
+              maxLength={280}
+              disabled={phrasePending}
+              aria-label={t("landing.phrase")}
+            />
+            <button type="submit" className={styles.opt} disabled={phrasePending || !phrase.trim()}>
+              {phrasePending ? t("landing.phrase_pending") : t("landing.phrase_submit")}
+            </button>
+          </form>
+          {phraseError ? <p className={styles.phraseError}>{t("landing.phrase_error")}</p> : null}
+        </div>
+      </div>
 
       <div className={styles.row}>
         <span className={styles.key}>{t("landing.time")}</span>

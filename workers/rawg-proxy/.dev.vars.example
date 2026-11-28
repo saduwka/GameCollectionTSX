@@ -1,0 +1,4 @@
+RAWG_API_KEY=
+LLM_BASE_URL=http://127.0.0.1:8091/v1
+LLM_MODEL=qwen3.5-coder
+LLM_API_KEY=
