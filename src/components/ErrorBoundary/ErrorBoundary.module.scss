@@ -7,18 +7,17 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: radial-gradient(circle at top right, #2a2a2a, #0f0f0f);
+  background: $bg-dark;
 }
 
 .card {
   max-width: 520px;
   width: 100%;
-  background: rgba(255, 255, 255, 0.04);
+  background: $bg-card;
   border: 1px solid $border-color;
-  border-radius: 16px;
+  border-radius: $radius-lg;
   padding: 40px 32px;
   text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 
   @include mobile {
     padding: 32px 20px;
@@ -38,7 +37,7 @@
 .title {
   font-size: 1.8em;
   font-weight: 700;
-  color: #fff;
+  color: $text-main;
   margin-bottom: 12px;
 
   @include mobile {
@@ -76,15 +75,16 @@
 }
 
 .btnPrimary {
-  padding: 12px 24px;
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: $radius-md;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.2s ease;
   border: none;
   background: $primary-color;
-  color: #fff;
+  color: $accent-text;
 
   &:hover {
     background: $primary-hover;
@@ -93,19 +93,20 @@
 }
 
 .btnSecondary {
-  padding: 12px 24px;
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: $radius-md;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.2s ease;
   border: none;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: $surface-2;
+  color: $text-main;
   border: 1px solid $border-color;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: $surface-3;
     transform: translateY(-1px);
   }
 }
