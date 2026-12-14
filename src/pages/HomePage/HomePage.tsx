@@ -15,6 +15,7 @@ import { useAuth } from "../../context/AuthContext";
 import { whyOverrides } from "../../content/whyOverrides";
 import { getUserCollection } from "../../services/collection/collectionService";
 import { hydrateShelfTags } from "../../services/collection/hydrateShelf";
+import { isLegacyGameId } from "../../services/collection/legacyIds";
 import { collectionKeys } from "../../services/collection/queryKeys";
 import { fetchTonight } from "../../services/recommendations/fetchTonight";
 import { fetchTonightIntent } from "../../services/recommendations/fetchTonightIntent";
@@ -155,7 +156,14 @@ const HomePage = () => {
   });
 
   const composed = useMemo(() => {
-    const list = composeTonight(tonight.data?.results ?? [], collection, mood, time, platforms);
+    const list = composeTonight(
+      tonight.data?.results ?? [],
+      // A shelf entry still on a RAWG id has no page in the IGDB catalog, so it cannot be a ticket.
+      collection.filter((game) => !isLegacyGameId(game.id)),
+      mood,
+      time,
+      platforms,
+    );
     if (!concreteId) return list;
     return { ...list, games: gamesOnPlatform(list.games, concreteId) };
   }, [tonight.data, collection, mood, time, platforms, concreteId]);

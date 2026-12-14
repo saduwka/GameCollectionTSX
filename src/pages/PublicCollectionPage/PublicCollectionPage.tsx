@@ -14,8 +14,8 @@ import PageMeta from "../../components/PageMeta/PageMeta";
 import TasteSummary from "../../components/TasteSummary/TasteSummary";
 import Ticket from "../../components/ui/Ticket";
 import styles from "../CollectionPage/CollectionPage.module.scss";
-import { gamePath } from "../../seo/canonicalUrl";
 import type { Game } from "../../types/game";
+import { savedGamePath } from "../../services/collection/legacyIds";
 
 const toCardGame = (game: CollectedGame): Game => ({
   id: game.id,
@@ -132,7 +132,7 @@ const PublicCollectionPage: React.FC = () => {
           <h2 className={styles.subtitle}>{t("profile.favorites.title")}</h2>
           <div className={styles.coverRow}>
             {favoriteGames.map((game) => (
-              <Link key={game.id} to={gamePath(game.id)} className={styles.favoritePublicLink}>
+              <Link key={game.id} to={savedGamePath(game)} className={styles.favoritePublicLink}>
                 {game.background_image ? (
                   <img
                     src={game.background_image}
@@ -171,7 +171,7 @@ const PublicCollectionPage: React.FC = () => {
                 <h2 className={styles.subtitle}>{t(`collection.${section.key}`)}</h2>
                 <div className={styles.gamesGrid}>
                   {games.map((game) => (
-                    <Link key={game.id} to={gamePath(game.id)} className={styles.gameCardWrapper}>
+                    <Link key={game.id} to={savedGamePath(game)} className={styles.gameCardWrapper}>
                       <GameCard game={toCardGame(game)} status={game.status} />
                     </Link>
                   ))}

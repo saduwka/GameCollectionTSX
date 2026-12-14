@@ -25,9 +25,10 @@ import ShareTicket from "../../components/ShareTicket/ShareTicket";
 import TasteSummary from "../../components/TasteSummary/TasteSummary";
 import Button from "../../components/ui/Button";
 import Ticket from "../../components/ui/Ticket";
-import { collectionShelfPath, gamePath } from "../../seo/canonicalUrl";
+import { collectionShelfPath } from "../../seo/canonicalUrl";
 import styles from "./ProfilePage.module.scss";
 import { Star } from "lucide-react";
+import { savedGamePath } from "../../services/collection/legacyIds";
 
 // ── Diary helpers ─────────────────────────────────────────────────────────────
 
@@ -345,7 +346,7 @@ const ProfilePage = () => {
               const game = shelf.find((item) => item.id === id);
               if (!game) return null;
               return (
-                <Link key={id} to={gamePath(id)} className={styles.favoriteLink}>
+                <Link key={id} to={savedGamePath(game)} className={styles.favoriteLink}>
                   {game.background_image ? (
                     <img src={game.background_image} alt={game.name} className={styles.favoriteCoverLg} />
                   ) : (

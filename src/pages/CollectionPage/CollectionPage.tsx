@@ -13,9 +13,10 @@ import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
 import LoginButton from "../../components/LoginButton/LoginButton";
-import { gamePath, gamesPath, matchPath, mePath } from "../../seo/canonicalUrl";
+import { gamesPath, matchPath, mePath } from "../../seo/canonicalUrl";
 import type { Game } from "../../types/game";
 import styles from "./CollectionPage.module.scss";
+import { savedGamePath } from "../../services/collection/legacyIds";
 
 type Segment = "playing" | "want" | "done" | "more";
 type SortKey = "recent" | "rating" | "hours" | "name";
@@ -178,7 +179,7 @@ const CollectionPage = () => {
       {collectionQuery.isSuccess && collection.length > 0 && (
         <div className={view === "list" ? styles.list : styles.gamesGrid}>
           {visible.map((game) => (
-            <Link key={game.id} to={gamePath(game.id)}>
+            <Link key={game.id} to={savedGamePath(game)}>
               <GameCard game={toCardGame(game)} variant={view === "list" ? "row" : "default"} status={game.status} />
             </Link>
           ))}
