@@ -100,7 +100,8 @@ const GamesPage: React.FC = () => {
   });
 
   const ordering = ORDERING_MAP[filter] ?? "-added";
-  const useLiveList = !plainCatalog || (catalogQuery.isError && import.meta.env.DEV);
+  // Without catalog.json (a deploy without the SEO build), the plain catalog falls back to the live list.
+  const useLiveList = !plainCatalog || catalogQuery.isError;
 
   const {
     data: gamesData,
@@ -143,7 +144,7 @@ const GamesPage: React.FC = () => {
   const usingCatalog = plainCatalog && !!catalogQuery.data;
   const games = usingCatalog ? catalogSlice : gamesData?.games || [];
   const loading = plainCatalog && !catalogQuery.isError ? catalogQuery.isLoading : liveLoading;
-  const isError = plainCatalog && !import.meta.env.DEV ? catalogQuery.isError : useLiveList ? liveError : false;
+  const isError = useLiveList ? liveError : false;
   const hasMore = usingCatalog
     ? currentPage * CATALOG_PAGE_SIZE < catalogGames.length
     : gamesData?.nextPageUrl != null && (!slug || currentPage < GENRE_PAGES);
