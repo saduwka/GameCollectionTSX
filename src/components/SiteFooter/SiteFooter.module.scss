@@ -2,30 +2,38 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px 24px;
-  max-width: var(--container);
-  margin: 48px auto 0;
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 56px auto 0;
   padding: 28px var(--gutter) 64px;
   border-top: 1px solid var(--faint);
 }
 
 .footer h2 {
   margin: 0 0 10px;
-  color: var(--dim);
+  color: var(--mute);
   font-family: var(--mono);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 
 .footer a {
   display: block;
-  margin: 0 0 6px;
-  color: var(--ink);
+  padding: 6px 0;
+  color: var(--dim);
   line-height: 1.4;
   text-decoration: none;
+
+  &:hover {
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 720px) {
   .footer {
     grid-template-columns: 1fr;
+    padding-bottom: 96px;
   }
 }

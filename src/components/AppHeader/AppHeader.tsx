@@ -1,7 +1,7 @@
 import { useContext, type FormEvent } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LayoutGrid, Library, Sun } from "lucide-react";
+import { LayoutGrid, Library, Search, Sun } from "lucide-react";
 import { SearchContext } from "../../context/SearchContext";
 import { useAuth } from "../../context/AuthContext";
 import LoginButton from "../LoginButton/LoginButton";
@@ -35,7 +35,7 @@ const AppHeader = () => {
       <header className={styles.header}>
         <NavLink to={paths.home} className={styles.brand} end>
           <img src={logo} alt="" className={styles.logo} />
-          {SITE_NAME}
+          <span>{SITE_NAME}</span>
         </NavLink>
         <nav className={styles.nav} aria-label={t("common.main_menu")}>
           {links.map((link) => (
@@ -51,6 +51,7 @@ const AppHeader = () => {
           ))}
         </nav>
         <form className={styles.search} onSubmit={submitSearch} role="search">
+          <Search size={16} className={styles.searchIcon} aria-hidden="true" />
           <input
             className={styles.searchInput}
             value={searchQuery}

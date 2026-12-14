@@ -2,10 +2,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 16px;
-  background: var(--paper, #1a1a1a);
-  border-bottom: 1px solid var(--faint, #333);
+  padding: 6px 16px;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--faint);
   font-size: 0.9rem;
+  color: var(--dim);
 
   p {
     margin: 0;
@@ -13,10 +14,18 @@
   }
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     font-weight: 600;
   }
 
   button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     border: 0;
     background: transparent;
     color: inherit;
