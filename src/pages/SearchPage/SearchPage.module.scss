@@ -2,30 +2,22 @@
 @use "../../assets/styles/mixins" as *;
 
 .searchPage {
-  padding: 32px 50px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
   min-height: 100vh;
-  background-color: transparent;
-
-  @include tablet {
-    padding: 20px;
-    gap: 20px;
-  }
+  padding: 24px max(20px, calc((100% - #{$container-max-width}) / 2 + 20px)) 48px;
 }
 
 .searchForm {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   max-width: 640px;
-  margin: 0 auto;
 
   @include tablet {
     flex-direction: column;
     max-width: none;
-    gap: 8px;
   }
 }
 
@@ -40,160 +32,159 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  color: $text-secondary;
+  color: var(--dim);
   pointer-events: none;
 }
 
 .searchInput {
   width: 100%;
-  padding: 12px 42px;
+  min-height: 48px;
+  padding: 0 46px;
+  font: inherit;
   font-size: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1.5px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  color: #fff;
-  transition: all 0.2s;
+  background: var(--paper-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--r-s);
+  color: var(--ink);
+  transition: border-color var(--t-base);
 
-  &:focus {
-    outline: none;
-    border-color: $primary-color;
-    background: rgba(255, 255, 255, 0.08);
+  &::placeholder {
+    color: var(--mute);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &:hover {
+    border-color: var(--faint-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 2px;
+    border-color: var(--hot);
   }
 }
 
 .clearButton {
   position: absolute;
-  right: 12px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-s);
   background: none;
-  border: none;
-  color: #666;
+  color: var(--dim);
   cursor: pointer;
-  padding: 4px;
   @include flex-center;
-  transition: color 0.2s;
 
   &:hover {
-    color: #fff;
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: -2px;
   }
 }
 
 .submitButton {
-  padding: 12px 24px;
-  background-color: $primary-color;
-  color: #fff;
-  border: none;
-  border-radius: 12px;
-  font-weight: 600;
+  min-height: 48px;
+  padding: 0 24px;
+  background: var(--hot);
+  color: var(--hot-ink);
+  border: 0;
+  border-radius: var(--r-s);
+  font: inherit;
+  font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  transition: opacity 0.2s;
+  transition: opacity var(--t-base);
 
   &:hover {
     opacity: 0.9;
   }
 
-  @include tablet {
-    width: 100%;
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 }
 
 .headerRow {
-  @include flex-between;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-
-  @include tablet {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
 }
 
 .resultsCount {
-  font-size: 18px;
-  color: #eee;
+  font-size: 16px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
 }
 
 .queryText {
   font-weight: 700;
-  color: $primary-color;
+  color: var(--ink);
 }
 
 .sortControls {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .sortBtn {
-  height: 40px;
-  padding: 0 14px;
-  font-size: 15px;
-  background: transparent;
+  min-height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--paper-2);
   border: 1px solid var(--faint);
-  border-radius: var(--r-s);
+  border-radius: 999px;
   color: var(--dim);
   cursor: pointer;
+  transition: background-color var(--t-base), border-color var(--t-base), color var(--t-base);
 
   &:hover {
     color: var(--ink);
-    border-color: var(--dim);
+    border-color: var(--faint-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 2px;
   }
 
   &Active {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
+    color: var(--hot);
+    background: var(--hot-dim);
+    border-color: rgba(200, 242, 90, 0.4);
   }
 }
 
 .gameGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 24px 16px;
 
   @include tablet {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
   }
 }
 
 .gameLink {
+  display: flex;
+  min-width: 0;
   text-decoration: none;
   color: inherit;
-  display: block;
-  transition: transform 0.2s ease;
-
-  &:hover {
-    transform: translateY(-5px);
-  }
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 80px 20px;
-  text-align: center;
-}
-
-.emptyTitle {
-  font-size: 24px;
-  margin-bottom: 8px;
-  color: #fff;
-
-  @include tablet {
-    font-size: 20px;
-  }
-}
-
-.emptyHint {
-  font-size: 16px;
-  color: $text-secondary;
 }
 
 .emptyStart {
@@ -201,6 +192,18 @@
   flex-direction: column;
   gap: 16px;
   max-width: 560px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--hot);
+    }
+  }
 }
 
 .suggestions {

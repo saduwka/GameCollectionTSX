@@ -4,8 +4,8 @@ import styles from "./GameCard.module.scss";
 
 const GameCardSkeleton: React.FC = () => {
   return (
-    <div className={styles.gameCard}>
-      <div className={styles.cover}>
+    <div className={styles.gameCard} aria-hidden="true">
+      <div className={styles.skeletonPoster}>
         <Skeleton width="100%" height="100%" borderRadius="0" />
       </div>
       <div className={styles.body}>

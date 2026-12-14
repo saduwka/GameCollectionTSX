@@ -1,322 +1,189 @@
 @use "../../../../assets/styles/variables" as *;
-@use "../../../../assets/styles/mixins" as *;
 
-.filters {
+.panel {
+  position: sticky;
+  top: calc(#{$header-height} + 16px);
+  align-self: start;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 28px;
+  gap: 24px;
+  max-height: calc(100vh - #{$header-height} - 32px);
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+
+  &[hidden] {
+    display: none;
+  }
 }
 
-.topRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
+.sheetHead,
+.backdrop {
+  display: none;
 }
 
-.buttonGroup {
-  display: flex;
-  gap: 10px;
-}
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 
-.activeButton {
-  background-color: $primary-color !important;
-  color: white !important;
-}
-
-.sortGroup {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.sortLabel,
-.rowLabel,
-.genreLabel {
-  min-width: 110px;
-  padding-top: 10px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--dim);
+  legend {
+    padding: 0;
+    margin-bottom: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--dim);
+  }
 }
 
 .opts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-}
-
-.sortSelect {
-  background-color: $bg-dark;
-  color: $text-main;
-  border: 1px solid $border-color;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  min-width: 200px;
-  cursor: pointer;
-}
-
-.sortSelect:hover, .sortSelect:focus {
-  border-color: $primary-color;
-  outline: none;
-}
-
-.metaRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.countBadge {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-
-.countBadge strong {
-  color: $text-main;
-  font-weight: 700;
-}
-
-.activeBadge {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--hot-ink);
-  background: var(--hot);
-  padding: 4px 8px;
-  border-radius: var(--r-xs);
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  transition: max-height 0.3s ease, opacity 0.2s ease;
-  max-height: 2000px;
-  opacity: 1;
-  overflow: hidden;
-}
-
-.bodyHidden {
-  max-height: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.surpriseButton,
-.collapseButton {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--faint);
-  border-radius: var(--r-s);
-  background: transparent;
-  color: var(--dim);
-  box-shadow: none;
-}
-
-.surpriseButton:hover:not(:disabled),
-.collapseButton:hover {
-  color: var(--ink);
-  border-color: var(--dim);
-  transform: none;
-  box-shadow: none;
-}
-
-.rolling {
-  animation: pulse 0.5s infinite alternate;
-  opacity: 0.8;
-}
-
-@keyframes pulse {
-  from { transform: scale(1); }
-  to { transform: scale(1.05); }
-}
-
-.yearRow {
-  display: flex;
-  gap: 12px;
-  flex-wrap: nowrap;
-
-  .filterItem {
-    flex: 1 1 50%;
-    min-width: 0;
-  }
-}
-
-.compactBar,
-.sheet,
-.showGames,
-.desktopOnly {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .desktopOnly {
-    display: none !important;
-  }
-
-  .compactBar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-
-    .surpriseButton {
-      flex: 1;
-      min-height: 40px;
-    }
-
-    .collapseButton {
-      min-height: 40px;
-    }
-  }
-
-  .compactSort {
-    display: flex;
-    flex: 1 1 100%;
-    min-width: 0;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-  }
-
-  .compactSort select,
-  .yearRow .selectFilter {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .yearRow .filterItem {
-    display: flex;
-    flex-direction: column;
-    grid-template-columns: none;
-  }
-
-  .sheet {
-    display: flex;
-    position: fixed;
-    z-index: 30;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    max-height: 78vh;
-    overflow: auto;
-    flex-direction: column;
-    padding: 16px 16px 24px;
-    background: var(--paper);
-    border-top: 1px solid var(--faint);
-  }
-
-  .showGames {
-    display: inline-flex;
-    justify-content: center;
-    min-height: 48px;
-    margin-top: 12px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--hot);
-    color: var(--hot-ink);
-    font-weight: 700;
-  }
-}
-
-.selectGroup {
-  display: flex;
-  flex-direction: column;
-}
-
-.filterItem {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 12px;
-  align-items: start;
-  padding: 14px 0;
-  border-top: 1px solid var(--faint);
-}
-
-.filterItem label {
-  font-size: 0.8rem;
-  color: $text-secondary;
-  font-weight: bold;
-  text-transform: uppercase;
-}
-
-.selectFilter {
-  min-height: 40px;
-  background: var(--paper-3);
-  color: var(--ink);
-  border: 1px solid var(--faint);
-  padding: 8px 10px;
-  border-radius: var(--r-s);
-  font: inherit;
-}
-
-.genreSection {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 12px;
-  align-items: start;
-  padding: 14px 0;
-  border-top: 1px solid var(--faint);
-}
-
-.genreChips {
-  display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
-.genreChip {
-  background-color: $bg-card;
-  color: $text-secondary;
-  border: 1px solid $border-color;
-  padding: 5px 12px;
-  border-radius: 15px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s;
+.selects {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.genreChip:hover {
-  border-color: $primary-color;
-  color: $text-main;
+.yearRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
-.activeChip {
-  background-color: $primary-color;
-  color: $text-main;
-  border-color: $primary-color;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  label {
+    font-size: 13px;
+    color: var(--dim);
+  }
 }
 
-@media (max-width: $tablet) {
-  .topRow {
-    flex-direction: column;
-    align-items: stretch;
+.select {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--faint);
+  border-radius: var(--r-s);
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+
+  &:hover {
+    border-color: var(--faint-2);
   }
 
-  .sortGroup {
-    width: 100%;
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 2px;
+  }
+}
+
+.showGames {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    top: auto;
+    max-height: 86vh;
+    padding: 0 20px 20px;
+    border: 1px solid var(--faint);
+    border-bottom: 0;
+    border-radius: var(--r-l) var(--r-l) 0 0;
+    background: var(--paper-2);
+    animation: sheetIn 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .sortSelect {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .metaRow {
+  .sheetHead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    padding: 14px 0 10px;
+    background: var(--paper-2);
   }
 
-  .surpriseButton {
-    width: 100%;
+  .sheetTitle {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .closeButton {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--faint);
+    border-radius: var(--r-s);
+    background: var(--paper-3);
+    color: var(--ink);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--hot);
+      outline-offset: 2px;
+    }
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .showGames {
+    position: sticky;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    border: 0;
+    border-radius: var(--r-s);
+    background: var(--hot);
+    color: var(--hot-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
   }
 }
