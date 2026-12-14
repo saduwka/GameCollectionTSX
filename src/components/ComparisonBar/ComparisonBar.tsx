@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useComparison } from "../../context/ComparisonContext";
 import { comparePath } from "../../seo/canonicalUrl";
 import styles from "./ComparisonBar.module.scss";
+import { Plus, X } from "lucide-react";
 
 const ComparisonBar: React.FC = () => {
   const { t } = useTranslation();
@@ -18,18 +19,20 @@ const ComparisonBar: React.FC = () => {
         <div className={styles.gameList}>
           {comparisonList.map((game) => (
             <div key={game.id} className={styles.gameThumb}>
-              <img src={game.background_image} alt={game.name} />
+              <img src={game.background_image} alt="" />
               <button
+                type="button"
                 className={styles.removeBtn}
+                aria-label={`${t("game_page.remove_from_compare")} ${game.name}`}
                 onClick={() => removeFromComparison(game.id)}
               >
-                &times;
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
           ))}
           {Array.from({ length: 4 - comparisonList.length }).map((_, i) => (
             <div key={i} className={styles.emptySlot}>
-              +
+              <Plus size={20} aria-hidden="true" />
             </div>
           ))}
         </div>

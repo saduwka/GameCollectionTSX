@@ -25,7 +25,8 @@
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    min-height: 32px;
+    min-height: 40px;
+    padding: 0 4px;
 
     &:hover { color: var(--ink); text-decoration: underline; }
   }
@@ -740,6 +741,7 @@
 
 .screenshotImage {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: var(--r-s);
@@ -789,6 +791,7 @@
 .relatedFallback {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: var(--r-m);
@@ -812,6 +815,8 @@
   }
 
   .tabs { margin-right: -16px; padding-right: 16px; }
+  .platformChips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+  .platformChip, .platformChipActive { flex: 0 0 auto; white-space: nowrap; }
   .primaryAction { flex: 1; }
   .split { flex: 1; }
   .compareButton { flex: 1 1 100%; }

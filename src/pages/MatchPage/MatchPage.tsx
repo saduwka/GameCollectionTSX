@@ -35,6 +35,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-hot-toast";
 import type { Game } from "../../types/game";
 import styles from "./MatchPage.module.scss";
+import { ArrowRight, Heart, X } from "lucide-react";
 
 const MatchPage = () => {
   const { t } = useTranslation();
@@ -417,7 +418,7 @@ const MatchPage = () => {
                 aria-label={t("match.not_mine")}
                 onClick={() => triggerSwipe("left")}
               >
-                ✕
+                <X size={26} aria-hidden="true" />
               </button>
               <span>{t("match.not_mine")}</span>
             </div>
@@ -428,7 +429,7 @@ const MatchPage = () => {
                 aria-label={t("match.want")}
                 onClick={() => triggerSwipe("right")}
               >
-                ♥
+                <Heart size={26} aria-hidden="true" />
               </button>
               <span>{t("match.want")}</span>
             </div>
@@ -444,7 +445,7 @@ const MatchPage = () => {
             <div className={styles.footerRow}>
               {user && likeCount > 0 && (
                 <Link to={collectionShelfPath()} className={styles.linkBtn}>
-                  {t("match.like")} ({likeCount}) →
+                  {t("match.like")} ({likeCount}) <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               )}
               <button className={styles.linkBtn} onClick={handleResetSwipes}>

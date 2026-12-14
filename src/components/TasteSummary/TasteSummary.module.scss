@@ -4,8 +4,9 @@
 }
 
 .title {
-  font-size: 1.5rem;
+  font-size: var(--fs-l);
   margin: 0 0 10px;
+  text-wrap: balance;
 }
 
 .list {
@@ -16,5 +17,5 @@
   flex-direction: column;
   gap: 6px;
   color: var(--dim);
-  font-size: 0.95rem;
+  font-size: var(--fs-m);
 }
