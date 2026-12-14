@@ -1,5 +1,5 @@
-# GitLab-style pipeline: check → test → build → deploy
-# SEO path: workflow_dispatch with seo=true → build_seo → deploy_seo
+# Pull requests: check → test → build (fast, no deploy)
+# Push to main and manual runs: check → test → build_seo (prerender) → deploy_seo → smoke
 name: Pipeline
 
 on:
@@ -7,11 +7,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      seo:
-        description: Full SEO prerender (build:seo) then deploy Hosting
-        type: boolean
-        default: false
 
 concurrency:
   group: pipeline-${{ github.workflow }}-${{ github.ref }}
@@ -58,7 +53,7 @@ jobs:
   build:
     name: build
     needs: [test]
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.seo) }}
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -77,7 +72,7 @@ jobs:
   build_seo:
     name: build_seo
     needs: [test]
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.seo }}
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -95,29 +90,10 @@ jobs:
           path: dist
           retention-days: 3
 
-  deploy:
-    name: deploy
-    needs: [build]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Deploy Firebase Hosting
-        run: npx firebase-tools@13 deploy --only hosting --project gamecollection-ff71a --non-interactive
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-
   deploy_seo:
     name: deploy_seo
     needs: [build_seo]
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.seo }}
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -132,3 +108,25 @@ jobs:
         run: npx firebase-tools@13 deploy --only hosting --project gamecollection-ff71a --non-interactive
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+
+  smoke:
+    name: smoke
+    needs: [deploy_seo]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the live site is prerendered
+        run: |
+          base="https://gamecollection-ff71a.web.app"
+          fail() { echo "::error::$1"; exit 1; }
+          code() { curl -s -o /dev/null -w '%{http_code}' "$base$1"; }
+          for attempt in 1 2 3 4 5 6; do
+            [ "$(code /sitemap-index.xml)" = "200" ] && break
+            sleep 10
+          done
+          [ "$(code /sitemap-index.xml)" = "200" ] || fail "/sitemap-index.xml is not 200"
+          ru="$(curl -s "$base/ru/")"
+          echo "$ru" | grep -q '<html lang="ru"' || fail "/ru/ has no lang=ru"
+          echo "$ru" | grep -q 'rel="canonical"' || fail "/ru/ has no canonical"
+          en="$(curl -s "$base/")"
+          echo "$en" | grep -q 'rel="canonical"' || fail "/ has no canonical"
+          [ "$(code /ru/nonexistent)" = "404" ] || fail "/ru/nonexistent is not 404"
