@@ -24,9 +24,30 @@
     <meta data-seo-shell="true" name="twitter:card" content="summary" />
     <meta data-seo-shell="true" name="twitter:title" content="Gamevening — what to play: games by genre, platform, and mood" />
     <meta data-seo-shell="true" name="twitter:description" content="Gamevening picks one game for tonight by time, platform, and mood. Catalog, curated picks, and a personal shelf." />
+    <script>
+      (function (m, e, t, r, i, k, a) {
+        var host = location.hostname;
+        // No counting on local builds or in the Playwright prerender, so builds do not add visits.
+        if (host === "localhost" || host === "127.0.0.1" || navigator.webdriver) return;
+        m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+        m[i].l = 1 * new Date();
+        for (var j = 0; j < document.scripts.length; j++) { if (document.scripts[j].src === r) return; }
+        k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+        m[i](115081797, "init", {
+          ssr: true,
+          webvisor: true,
+          clickmap: true,
+          referrer: document.referrer,
+          url: location.href,
+          accurateTrackBounce: true,
+          trackLinks: true,
+        });
+      })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js?id=115081797", "ym");
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript><div><img src="https://mc.yandex.ru/watch/115081797" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <script>
       (function () {
         var id = "%VITE_GA_MEASUREMENT_ID%";

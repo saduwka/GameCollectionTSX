@@ -15,10 +15,11 @@ import { AuthProvider } from "./context/AuthContext.tsx";
 import { Toaster } from "react-hot-toast";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary.tsx";
 import { migrateLegacyKeys } from "./services/storage/migrateLegacyKeys";
-import { track } from "./services/analytics/track";
+import { track, trackYandexHit } from "./services/analytics/track";
 
 const Analytics = () => {
   const location = useLocation();
+  const previousUrl = useRef<string | null>(null);
 
   useEffect(() => {
     track("page_view", {
@@ -26,6 +27,9 @@ const Analytics = () => {
       page_location: window.location.href,
       page_title: document.title,
     });
+    const url = window.location.href;
+    if (previousUrl.current !== null && previousUrl.current !== url) trackYandexHit(url, previousUrl.current);
+    previousUrl.current = url;
   }, [location.pathname, location.search]);
 
   return null;
