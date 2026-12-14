@@ -117,7 +117,7 @@ describe("igdb game details", () => {
   beforeEach(() => resetIgdbToken());
 
   it("maps the detail payload to what getGameDetails reads", async () => {
-    const { body } = (await get())! as { body: Record<string, any> };
+    const { body } = (await get())! as { body: Record<string, unknown> & { description_raw: string; website: string; developers: unknown; publishers: unknown; background_image_additional: string } };
     assert.equal(body.description_raw, "Sum\n\nStory");
     assert.equal(body.website, "https://elden.example");
     assert.deepEqual(body.developers, [{ id: 1012, name: "FromSoftware" }]);
