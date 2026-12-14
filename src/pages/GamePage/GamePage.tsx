@@ -313,8 +313,8 @@ const GamePage: React.FC = () => {
     try {
       await removeFromCollection(gameDetails.id);
       await invalidateUserLibrary(queryClient, user.uid);
+      queryClient.setQueryData(["collectionStatus", user.uid, id], null);
       toast.success(t('game_page.toasts.removed_from_collection'));
-      refetchCollection();
     } catch (err) {
       console.error("Remove error:", err);
       toast.error(t('game_page.toasts.remove_failed'));
@@ -323,11 +323,11 @@ const GamePage: React.FC = () => {
     }
   };
 
-  const allImages = [
+  const allImages = Array.from(new Set([
     gameDetails?.background_image,
     gameDetails?.background_image_additional,
     ...(gameDetails?.screenshots || [])
-  ].filter(Boolean) as string[];
+  ].filter(Boolean) as string[]));
 
   const trailers = gameDetails?.trailers || [];
 

@@ -192,6 +192,9 @@ const HomePage = () => {
     });
   };
 
+  const sessionText = () =>
+    time < 60 ? t("landing.sessions_min", { count: time }) : t("landing.sessions", { count: Math.round(time / 60) });
+
   const why = (game: TonightGame) => {
     const months = monthsOnShelf(collection.find((item) => item.id === game.id)?.addedAt);
     const lines: string[] = [];
@@ -202,7 +205,7 @@ const HomePage = () => {
       if (lines.length >= 2) break;
       if (code === "shelf:age") continue;
       if ((code === "time:evening" || code === "time:sessions" || code === "time:sessional" || code === "time:long") && !finishable) {
-        lines.push(t("landing.sessions", { count: Math.round(time / 60) }));
+        lines.push(sessionText());
         continue;
       }
       lines.push(reasonText(code, game, months));
@@ -215,8 +218,8 @@ const HomePage = () => {
     const fits = game.playtime > 0 && game.playtime * 60 <= time && !long;
     if (fits && game.playtime <= 2) return t("landing.len_min", { count: Math.round(game.playtime * 60) });
     if (fits) return t("landing.len_short", { count: game.playtime });
-    if (game.playtime > 0) return t("landing.sessions", { count: Math.round(time / 60) });
-    return t("landing.len_parts", { count: 0 });
+    if (game.playtime > 0) return sessionText();
+    return t("landing.len_unknown");
   };
 
   const next = () => {
@@ -275,7 +278,7 @@ const HomePage = () => {
       <div className={styles.head}>
         <h1 className={styles.title}>
           <span className={styles.q}>{t("landing.question")}</span>
-          {ticket ? <span className={styles.a}>{`${ticket.name}.`}</span> : null}
+          {ticket ? <span className={styles.a}>{/[.!?…]$/.test(ticket.name) ? ticket.name : `${ticket.name}.`}</span> : null}
         </h1>
       </div>
 

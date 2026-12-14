@@ -95,7 +95,7 @@ const CollectionPage = () => {
       <div className={styles.collectionPage}>
         <PageMeta title={t("collection.title")} description={t("collection.description")} />
         <h1 className={styles.title}>{t("collection.title")}</h1>
-        <ul>
+        <ul className={styles.guestSegments}>
           <li>{t("collection.segment_playing")}</li>
           <li>{t("collection.segment_want")}</li>
           <li>{t("collection.segment_done")}</li>
@@ -114,14 +114,16 @@ const CollectionPage = () => {
       <PageMeta title={t("collection.title")} description={t("collection.description")} />
       <h1 className={styles.title}>{t("collection.title")}</h1>
 
-      <BacklogPicker collection={collection} topGenres={topGenres} />
-      <p className={styles.budget}>
-        {t("collection.budget", {
-          count: collection.length,
-          hours: Math.round(collection.reduce((sum, game) => sum + (game.hoursPlayed || game.playtime || 0), 0)),
-          years: Math.max(1, Math.round(collection.reduce((sum, game) => sum + (game.hoursPlayed || game.playtime || 0), 0) / (6 * 52)) || 1),
-        })}
-      </p>
+      {collectionQuery.isSuccess && <BacklogPicker collection={collection} topGenres={topGenres} />}
+      {collectionQuery.isSuccess && (
+        <p className={styles.budget}>
+          {t("collection.budget", {
+            count: collection.length,
+            hours: Math.round(collection.reduce((sum, game) => sum + (game.hoursPlayed || game.playtime || 0), 0)),
+            years: Math.max(1, Math.round(collection.reduce((sum, game) => sum + (game.hoursPlayed || game.playtime || 0), 0) / (6 * 52)) || 1),
+          })}
+        </p>
+      )}
 
       <div className={styles.toolbar}>
         <div className={styles.statusFilters}>

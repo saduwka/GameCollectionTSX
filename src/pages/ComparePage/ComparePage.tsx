@@ -53,7 +53,7 @@ const ComparePage: React.FC = () => {
   const ATTRIBUTES: AttributeRow[] = [
     { label: t('compare.year'), getValue: (g) => formatYear(g.released) },
     { label: t('compare.rating_rawg'), getValue: (g) => formatRating(g.rating), highlight: "max" },
-    { label: "Metacritic", getValue: (g) => formatMetacritic(g.metacritic), highlight: "max" },
+    { label: t("ui.metacritic"), getValue: (g) => formatMetacritic(g.metacritic), highlight: "max" },
     {
       label: t("compare.playtime_avg"),
       getValue: (g) => formatPlaytime(g.playtime, (hours) => t("compare.hours", { hours })),
@@ -63,12 +63,6 @@ const ComparePage: React.FC = () => {
     { label: t('compare.platforms'), getValue: (g) => formatList((g.platforms || []).map((p) => p.platform.name)) },
     { label: t('compare.developers'), getValue: (g) => formatList((g.developers || []).map((d) => d.name)) },
     { label: t('compare.publishers'), getValue: (g) => formatList(g.publishers) },
-    { label: "ESRB", getValue: (g) => g.esrb_rating || "—" },
-    {
-      label: t('compare.tags_count'),
-      getValue: (g) => (g.tags && g.tags.length > 0 ? String(g.tags.length) : "—"),
-      highlight: "max",
-    },
   ];
 
   const detailQueries = useQueries({
@@ -95,9 +89,8 @@ const ComparePage: React.FC = () => {
       if (!attr.highlight) return;
       map.set(attr.label, compareNumeric(games.map((g) => {
         if (attr.label === t('compare.rating_rawg')) return g.rating;
-        if (attr.label === "Metacritic") return g.metacritic ?? null;
+        if (attr.label === t("ui.metacritic")) return g.metacritic ?? null;
         if (attr.label === t('compare.playtime_avg')) return g.playtime ?? null;
-        if (attr.label === t('compare.tags_count')) return g.tags?.length ?? 0;
         return null;
       }), attr.highlight));
     });
@@ -109,9 +102,8 @@ const ComparePage: React.FC = () => {
     const winner = highlights.get(attr.label);
     if (winner === null || winner === undefined) return false;
     if (attr.label === t('compare.rating_rawg')) return game.rating === winner;
-    if (attr.label === "Metacritic") return game.metacritic === winner;
+    if (attr.label === t("ui.metacritic")) return game.metacritic === winner;
     if (attr.label === t('compare.playtime_avg')) return game.playtime === winner;
-    if (attr.label === t('compare.tags_count')) return (game.tags?.length ?? 0) === winner;
     return false;
   };
 
@@ -122,9 +114,9 @@ const ComparePage: React.FC = () => {
         <h1 className={styles.emptyTitle}>{t('compare.empty_none')}</h1>
         <p className={styles.emptyMessage}>{t('compare.description')}</p>
         <p className={styles.emptyMessage}>
-          <Link to={gamePath(3498)}>Grand Theft Auto V</Link>
+          <Link to={gamePath(10001020)}>Grand Theft Auto V</Link>
           {" · "}
-          <Link to={gamePath(3328)}>The Witcher 3: Wild Hunt</Link>
+          <Link to={gamePath(10001942)}>The Witcher 3: Wild Hunt</Link>
         </p>
         <button className={styles.btnPrimary} onClick={() => navigate(gamesPath())}>
           {t('common.games')}
@@ -157,7 +149,7 @@ const ComparePage: React.FC = () => {
         <div>
           <h1 className={styles.title}>{t('compare.title')}</h1>
           <p className={styles.subtitle}>
-            {games.length} {gameCountLabel} {t('common.results').toLowerCase()}
+            {games.length} {gameCountLabel}
           </p>
         </div>
         <button className={styles.clearBtn} onClick={clearComparison}>

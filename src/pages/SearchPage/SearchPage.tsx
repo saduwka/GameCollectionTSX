@@ -109,18 +109,22 @@ const SearchPage: React.FC = () => {
       {isError && <LoadingErrorMessage loading={false} error={(error as Error).message} noResults={false} />}
 
       {!urlQuery ? (
-        <div className={styles.gameGrid}>
-          <EmptyState title={t("search.empty_state_hint")} text={t("landing.empty_title")} />
-          {["zelda", "hades", "stardew", "portal", "celeste"].map((query) => (
-            <button key={query} type="button" className={styles.sortBtn} onClick={() => setParams({ query })}>
-              {query}
-            </button>
-          ))}
-          {collections.map((collection) => (
-            <Link key={collection.slug} to={collectionPath(collection.slug)}>
-              {i18n.language.startsWith("en") ? collection.title.en : collection.title.ru}
-            </Link>
-          ))}
+        <div className={styles.emptyStart}>
+          <EmptyState title={t("search.empty_state_hint")} />
+          <div className={styles.suggestions}>
+            {["zelda", "hades", "stardew", "portal", "celeste"].map((query) => (
+              <button key={query} type="button" className={styles.sortBtn} onClick={() => setParams({ query })}>
+                {query}
+              </button>
+            ))}
+          </div>
+          <div className={styles.suggestions}>
+            {collections.map((collection) => (
+              <Link key={collection.slug} to={collectionPath(collection.slug)}>
+                {i18n.language.startsWith("en") ? collection.title.en : collection.title.ru}
+              </Link>
+            ))}
+          </div>
         </div>
       ) : (
         <>
@@ -135,7 +139,10 @@ const SearchPage: React.FC = () => {
                       <span className={styles.queryText}>"{urlQuery}"</span> — {t('search.results_count', { count: games.length })}
                     </>
                   ) : (
-                    <span>{t('search.no_results', { query: urlQuery })}</span>
+                    <span>
+                      {t('search.no_results', { query: urlQuery })}
+                      {/[\u0400-\u04FF]/.test(urlQuery) ? ` ${t('search.no_results_hint')}` : ""}
+                    </span>
                   )}
                 </span>
               )}
@@ -168,7 +175,9 @@ const SearchPage: React.FC = () => {
                 </Link>
               ))
             ) : (
-              <EmptyState title={t("landing.empty_title")} text={t("search.not_found_hint")} />
+              <div className={styles.emptyWide}>
+                <EmptyState title={t("common.nothing_found")} text={t("search.not_found_hint")} />
+              </div>
             )}
           </div>
         </>

@@ -127,7 +127,7 @@ const GameFilters: React.FC<GameFiltersProps> = ({
         <div className={styles.compactBar}>
           <label className={styles.compactSort}>
             <span>{t("catalog.filters.sort_label")}</span>
-            <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <select className={styles.selectFilter} value={filter} onChange={(event) => setFilter(event.target.value)}>
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
@@ -248,7 +248,7 @@ const GameFilters: React.FC<GameFiltersProps> = ({
           </div>
 
           <div className={styles.filterItem}>
-            <span className={styles.rowLabel}>Metacritic</span>
+            <span className={styles.rowLabel}>{t("ui.metacritic")}</span>
             <div className={styles.opts}>
               {METACRITIC_OPTIONS.map((opt) => (
                 <Opt key={opt.value || "any"} pressed={selectedMetacritic === opt.value} onClick={() => setSelectedMetacritic(opt.value)}>
