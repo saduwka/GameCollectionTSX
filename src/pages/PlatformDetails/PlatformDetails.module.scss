@@ -1,266 +1,234 @@
 @use "../../assets/styles/variables" as *;
-@use "../../assets/styles/mixins" as *;
 
 .platformPage {
-    padding: 20px;
-    color: #fff;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.backButton {
-    min-height: 44px;
-    padding: 0 16px;
-    border-radius: 10px;
-    border: 1px solid $border-color;
-    background: $bg-card;
-    color: $text-main;
-    cursor: pointer;
-    margin-bottom: 20px;
-}
-
-.backButton:hover {
-    border-color: $primary-color;
-    color: $text-main;
-}
-
-.heroSection {
-    position: relative;
-    width: 100%;
-    height: 300px;
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 40px;
-}
-
-.heroBg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.heroOverlay {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 40px;
-    background: linear-gradient(transparent, rgba(0,0,0,0.9));
-}
-
-.heroTitleGroup {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.heading {
-    margin: 0;
-    font-size: 3rem;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-    font-weight: 800;
-}
-
-.quickStats {
-    display: flex;
-    gap: 20px;
-    font-size: 1.1rem;
-    color: #e8e4dc;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.sectionHeading {
-    font-size: 1.8rem;
-    margin-bottom: 20px;
-    border-bottom: 2px solid #e8e4dc;
-    padding-bottom: 10px;
-}
-
-.wikiSection {
-    background: rgba(255, 255, 255, 0.05);
-    padding: 30px;
-    border-radius: 12px;
-    margin-bottom: 40px;
-}
-
-.wikiContent {
-    display: flex;
-    gap: 30px;
-    align-items: flex-start;
-}
-
-.wikiText {
-    flex: 1;
-}
-
-.wikiText p {
-    line-height: 1.8;
-    font-size: 1.1rem;
-    color: #ccc;
-}
-
-.wikiImage {
-    width: 300px;
-    border-radius: 8px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-}
-
-.wikiLink {
-    display: inline-block;
-    margin-top: 20px;
-    color: #e8e4dc;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-.wikiLink:hover {
-    text-decoration: underline;
-}
-
-.factBox {
-    background: linear-gradient(135deg, rgba(255, 75, 43, 0.1), rgba(255, 147, 15, 0.1));
-    border-left: 5px solid #e8e4dc;
-    padding: 25px;
-    border-radius: 8px;
-    margin-bottom: 40px;
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-}
-
-.factIcon {
-    font-size: 2.5rem;
-}
-
-.factText h3 {
-    margin: 0 0 5px 0;
-    color: #e8e4dc;
-    font-size: 1.2rem;
-    text-transform: uppercase;
-}
-
-.factText p {
-    margin: 0;
-    font-size: 1.1rem;
-    line-height: 1.5;
-    color: #eee;
-}
-
-.gamesHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.filtersContainer {
-    display: flex;
-    gap: 20px;
-}
-
-.filterGroup {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.filterLabel {
-    font-size: 0.9rem;
-    color: #aaa;
-}
-
-.filterSelect {
-    background: #2a2a2a;
-    color: #fff;
-    border: 1px solid #444;
-    padding: 8px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.gameList {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 25px;
-    margin-bottom: 40px;
-}
-
-.gameCardWrapper {
-    text-decoration: none;
-}
-
-.loadMoreButton {
-    text-align: center;
-    margin-bottom: 50px;
-}
-
-.loadMoreButton button {
-    background-color: #e8e4dc;
-    color: white;
-    border: none;
-    padding: 12px 30px;
-    font-size: 1.1rem;
-    border-radius: 25px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.loadMoreButton button:hover:not(:disabled) {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px rgba(255, 75, 43, 0.4);
-}
-
-.loadMoreButton button:disabled {
-    background-color: #555;
-    cursor: not-allowed;
-}
-
-.noGames {
-    text-align: center;
-    grid-column: 1 / -1;
-    color: #888;
-}
-
-@media (max-width: 900px) {
-    .wikiContent {
-        flex-direction: column;
-    }
-    
-    .wikiImage {
-        width: 100%;
-        max-width: 400px;
-        margin: 0 auto;
-    }
-}
-
-@media (max-width: 600px) {
-    .gamesHeader {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    
-    .filtersContainer {
-        width: 100%;
-        flex-direction: column;
-    }
-    
-    .heading {
-        font-size: 1.8rem;
-    }
+  padding: 24px max(20px, calc((100% - #{$container-max-width}) / 2 + 20px)) 48px;
+  color: var(--ink);
 }
 
 .crumbs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 4px 16px;
   margin: 0 0 12px;
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
     color: var(--dim);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--hot);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--hot);
+      outline-offset: 2px;
+      border-radius: var(--r-xs);
+    }
+  }
+}
+
+.backButton {
+  min-height: 44px;
+  padding: 0 16px;
+  margin-bottom: 20px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--faint);
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--t-base);
+
+  &:hover {
+    border-color: var(--faint-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 2px;
+  }
+}
+
+.heroSection {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  border-radius: var(--r-l);
+  border: 1px solid var(--faint);
+  background: var(--paper-3);
+  overflow: hidden;
+  margin-bottom: 40px;
+}
+
+.heroBg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(20px, 4vw, 40px);
+  background: linear-gradient(to top, rgba(13, 15, 19, 0.92) 0%, rgba(13, 15, 19, 0.55) 55%, rgba(13, 15, 19, 0.25) 100%);
+}
+
+.heroTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+
+.quickStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionHeading {
+  margin: 0;
+  font-size: var(--fs-l);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.gamesHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 24px 0;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filtersContainer {
+  display: flex;
+  gap: 12px;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filterLabel {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.filterSelect {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--faint);
+  border-radius: var(--r-s);
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--faint-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 2px;
+  }
+}
+
+.gameList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 24px 16px;
+  margin-bottom: 40px;
+}
+
+.gameCardWrapper {
+  display: flex;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.loadMoreButton {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+
+  button {
+    min-height: 48px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: var(--r-s);
+    background: var(--hot);
+    color: var(--hot-ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity var(--t-base);
+
+    &:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      background: var(--paper-3);
+      color: var(--dim);
+      cursor: progress;
+    }
+  }
+}
+
+.noGames {
+  text-align: center;
+  grid-column: 1 / -1;
+  color: var(--dim);
+}
+
+@media (max-width: 600px) {
+  .gamesHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filtersContainer {
+    flex-direction: column;
+  }
+
+  .filterSelect {
+    width: 100%;
+  }
+
+  .heading {
+    font-size: 28px;
+  }
+
+  .gameList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
   }
 }

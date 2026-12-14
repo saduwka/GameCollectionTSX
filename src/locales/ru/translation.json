@@ -252,7 +252,15 @@
       "score_high": "80+",
       "score_top": "90+",
       "previous": "Назад",
-      "next": "Вперёд"
+      "next": "Вперёд",
+      "filters_title": "Фильтры",
+      "close": "Закрыть фильтры",
+      "reset_all": "Сбросить всё",
+      "remove_filter": "Убрать фильтр: {{name}}",
+      "active_label": "Активные фильтры",
+      "developer_chip": "Разработчик №{{id}}",
+      "tag_chip": "Тег №{{id}}",
+      "restored_note": "Эти фильтры сохранились с прошлого визита. Уберите любой или сбросьте все."
     },
     "page_title": "{{title}} — страница {{page}}",
     "page_description": "{{description}} Страница {{page}}.",

@@ -252,7 +252,15 @@
       "score_high": "80+",
       "score_top": "90+",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "filters_title": "Filters",
+      "close": "Close filters",
+      "reset_all": "Reset all",
+      "remove_filter": "Remove filter: {{name}}",
+      "active_label": "Active filters",
+      "developer_chip": "Developer #{{id}}",
+      "tag_chip": "Tag #{{id}}",
+      "restored_note": "These filters were saved from your last visit. Remove a chip or reset them all."
     },
     "page_title": "{{title}} — page {{page}}",
     "page_description": "{{description}} Page {{page}}.",

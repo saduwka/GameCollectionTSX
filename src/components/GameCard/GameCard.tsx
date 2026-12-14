@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-hot-toast";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
 import type { Game } from "../../types/game";
 import type { GameStatus } from "../../services/collection/collectionService";
 import { addToCollectionIfMissing } from "../../services/collection/collectionService";
@@ -13,7 +13,6 @@ import { useComparison } from "../../context/ComparisonContext";
 import { useAuth } from "../../context/AuthContext";
 import ImageWithFallback from "../ImageWithFallback/ImageWithFallback";
 import IconButton from "../ui/IconButton";
-import Rating from "../ui/Rating";
 import StatusBadge from "../ui/StatusBadge";
 import { genreName } from "../../services/games/normalizeGame";
 import { localizedGenre } from "../../seo/labels";
@@ -34,7 +33,17 @@ const GameCard = ({ game, variant = "default", status, hideCompareButton = false
   const [menuOpen, setMenuOpen] = useState(false);
   const pressTimer = useRef<number | null>(null);
   const inCompare = isInComparison(game.id);
-  const hours = game.playtime ? t("ui.hours_short", { count: Math.max(1, Math.round(game.playtime)) }) : "";
+  const year = game.released ? game.released.slice(0, 4) : "";
+  const locale = i18n.language.startsWith("ru") ? "ru-RU" : "en-US";
+  const score = game.metacritic
+    ? { text: String(game.metacritic), label: `${t("ui.metacritic")}: ${game.metacritic}`, high: game.metacritic >= 80 }
+    : game.rating > 0
+      ? {
+          text: String(Math.round(game.rating * 20)),
+          label: t("landing.rawg", { value: `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(game.rating)} / 5` }),
+          high: game.rating >= 4,
+        }
+      : null;
 
   const toggleCompare = useCallback((event: React.MouseEvent) => {
     event.preventDefault();
@@ -103,13 +112,31 @@ const GameCard = ({ game, variant = "default", status, hideCompareButton = false
         if (pressTimer.current) window.clearTimeout(pressTimer.current);
       }}
     >
+      <div className={styles.poster}>
       <ImageWithFallback
         className={styles.cover}
         src={game.background_image || game.coverUrl}
         alt=""
-        width={640}
-        height={360}
+        width={480}
+        height={640}
+        loading="lazy"
       />
+      {score && (
+        <span className={`${styles.score} ${score.high ? styles.scoreHigh : ""}`} title={score.label}>
+          {score.text}
+          <span className={styles.srOnly}>{score.label}</span>
+        </span>
+      )}
+      <button
+        type="button"
+        className={styles.quickAdd}
+        aria-label={t("ui.want_to_play")}
+        title={t("ui.want_to_play")}
+        onClick={(event) => saveStatus(event, "Wishlist")}
+      >
+        <Plus size={20} aria-hidden="true" />
+      </button>
+      </div>
       {status && (
         <div className={styles.badge}>
           <StatusBadge status={status} />
@@ -145,11 +172,8 @@ const GameCard = ({ game, variant = "default", status, hideCompareButton = false
       <div className={styles.body}>
         <h3 className={styles.name}>{game.name}</h3>
         <p className={styles.meta}>
-          {[localizedGenre(genreName(game.genres?.[0]), i18n.language.startsWith("en")), hours].filter(Boolean).join(" · ") || "—"}
+          {[localizedGenre(genreName(game.genres?.[0]), i18n.language.startsWith("en")), year].filter(Boolean).join(" · ") || "—"}
         </p>
-        <div className={styles.ratingSlot}>
-          <Rating value={game.rating} />
-        </div>
       </div>
     </article>
   );
