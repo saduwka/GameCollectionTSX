@@ -30,7 +30,8 @@ const STATIC_ROUTES_BARE = [
   ),
 ];
 // GAME_LIMIT is 300. Budget is per locale; do not silently drop the second locale.
-const GAME_BUDGET_MS = 9 * 60 * 1000;
+// A cold IGDB cache takes about 10 minutes for the English pages; the job limit is 60.
+const GAME_BUDGET_MS = 15 * 60 * 1000;
 
 const readProxyUrl = async () => {
   const fromProcess = process.env.RAWG_PROXY_URL?.trim() || process.env.VITE_RAWG_PROXY_URL?.trim();
