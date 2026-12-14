@@ -1,6 +1,11 @@
 export type EventParams = Record<string, string | number | boolean | undefined>;
 
 type Gtag = (...args: unknown[]) => void;
+type Ym = (...args: unknown[]) => void;
+
+const YM_COUNTER_ID = 115081797;
+/** GA4 events that are also Yandex Metrika goals. */
+const YM_GOALS = new Set<string>(["ticket_shown", "game_open", "store_click", "collection_add"]);
 
 /** Typed event names used across the app. */
 export type AnalyticsEvent =
@@ -22,11 +27,19 @@ export type AnalyticsEvent =
   | "collection_open"
   | (string & Record<never, never>); // allow arbitrary strings for backwards compat
 
+const cleanParams = (params: EventParams) =>
+  Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined));
+
 export const track = (name: AnalyticsEvent, params: EventParams = {}) => {
+  const clean = cleanParams(params);
   const gtag = (globalThis as { gtag?: Gtag }).gtag;
-  if (typeof gtag !== "function") return;
-  const clean = Object.fromEntries(
-    Object.entries(params).filter(([, value]) => value !== undefined),
-  );
-  gtag("event", name, clean);
+  if (typeof gtag === "function") gtag("event", name, clean);
+  const ym = (globalThis as { ym?: Ym }).ym;
+  if (typeof ym === "function" && YM_GOALS.has(name)) ym(YM_COUNTER_ID, "reachGoal", name, clean);
+};
+
+/** Route change in the SPA. The first page is counted by the counter's own init, so it is not sent again. */
+export const trackYandexHit = (url: string, referer: string) => {
+  const ym = (globalThis as { ym?: Ym }).ym;
+  if (typeof ym === "function") ym(YM_COUNTER_ID, "hit", url, { referer, title: document.title });
 };
