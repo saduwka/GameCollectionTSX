@@ -32,6 +32,8 @@ const STATIC_ROUTES_BARE = [
 // GAME_LIMIT is 300. Budget is per locale; do not silently drop the second locale.
 // A cold IGDB cache takes about 10 minutes for the English pages; the job limit is 60.
 const GAME_BUDGET_MS = 15 * 60 * 1000;
+// Pages rendered at the same time. The catalog proxy is the slow part, so keep this modest.
+const CONCURRENCY = Math.max(1, Number(process.env.PRERENDER_CONCURRENCY) || 3);
 
 const readProxyUrl = async () => {
   const fromProcess = process.env.RAWG_PROXY_URL?.trim() || process.env.VITE_RAWG_PROXY_URL?.trim();
@@ -206,14 +208,14 @@ try {
   const written = [];
   const budgetStarted = Object.fromEntries(LOCALES.map((locale) => [locale, 0]));
 
-  for (const route of ordered) {
+  const renderRoute = async (route) => {
     const locale = localeOf(route);
     if (isGameRoute(route)) {
       if (!budgetStarted[locale]) budgetStarted[locale] = Date.now();
       const elapsed = Date.now() - budgetStarted[locale];
       if (elapsed > GAME_BUDGET_MS) {
         console.log(`skipped ${route}: game budget for ${locale} (${elapsed}ms)`);
-        continue;
+        return;
       }
     }
     const page = await contexts[locale].newPage();
@@ -235,7 +237,20 @@ try {
     } finally {
       await page.close();
     }
-  }
+  };
+
+  // Several pages render at once. The shell route "/" waits until all others are written,
+  // because writing it replaces the shell that the other pages are served from.
+  const queue = ordered.filter((route) => route !== "/");
+  const worker = async () => {
+    for (let route = queue.shift(); route !== undefined; route = queue.shift()) {
+      await renderRoute(route);
+    }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  if (ordered.includes("/")) await renderRoute("/");
+  // Keep the sitemap order stable no matter which page finished first.
+  written.sort((a, b) => ordered.indexOf(a) - ordered.indexOf(b));
 
   await Promise.all(Object.values(contexts).map((context) => context.close()));
 
