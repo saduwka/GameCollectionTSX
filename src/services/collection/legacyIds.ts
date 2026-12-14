@@ -1,3 +1,5 @@
+import { gamePath, searchPath } from "../../seo/canonicalUrl";
+
 /** Game ids from IGDB are shifted by this much so they never collide with the old RAWG ids. */
 export const IGDB_ID_OFFSET = 10_000_000;
 
@@ -25,3 +27,12 @@ export const pickIgdbMatch = (name: string, candidates: Candidate[]): Candidate 
   if (exact.length === 0) return null;
   return exact.reduce((best, item) => ((item.ratings_count ?? 0) > (best.ratings_count ?? 0) ? item : best));
 };
+
+/**
+ * Where to send a click on a saved game. A game still on an old RAWG id has no page, so it opens a
+ * search for its name instead of the not-found screen.
+ */
+export const savedGamePath = (game: { id: number; name?: string }) =>
+  isLegacyGameId(game.id) && game.name
+    ? `${searchPath()}?query=${encodeURIComponent(game.name)}`
+    : gamePath(game.id);

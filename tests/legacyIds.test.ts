@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isLegacyGameId, pickIgdbMatch } from "../src/services/collection/legacyIds.ts";
+import { isLegacyGameId, pickIgdbMatch, savedGamePath } from "../src/services/collection/legacyIds.ts";
 
 describe("legacy game ids", () => {
   it("tells RAWG ids from IGDB ids", () => {
@@ -26,5 +26,12 @@ describe("legacy game ids", () => {
     assert.equal(pickIgdbMatch("Hades", twins)?.id, 10_113_112);
     assert.equal(pickIgdbMatch("Hades III", twins), null);
     assert.equal(pickIgdbMatch("Hades", [{ id: 3, name: "Hades" }]), null);
+  });
+
+  it("sends a saved game on an old id to a name search and keeps new ids on their page", () => {
+    assert.equal(savedGamePath({ id: 10_003_498, name: "Hades" }), "/game/10003498/");
+    assert.equal(savedGamePath({ id: 3498, name: "Hades" }), "/search?query=Hades");
+    assert.equal(savedGamePath({ id: 3498, name: "A & B" }), "/search?query=A%20%26%20B");
+    assert.equal(savedGamePath({ id: 3498 }), "/game/3498/");
   });
 });
