@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { scrubPayload } from "../workers/rawg-proxy/src/proxy.ts";
-import { resetIgdbToken } from "../workers/rawg-proxy/src/igdb/client.ts";
+import { resetIgdbToken, setIgdbPace } from "../workers/rawg-proxy/src/igdb/client.ts";
 import { assemblePool, handleTonight } from "../workers/rawg-proxy/src/tonight/handleTonight.ts";
 import {
   RECIPES,
@@ -119,6 +119,8 @@ describe("tonight pool", () => {
     assert.equal(body.includes("secret-key"), false);
   });
 });
+
+setIgdbPace(0);
 
 describe("tonight on IGDB", () => {
   it("builds the pool from IGDB lists one query at a time and needs no RAWG key", async () => {
