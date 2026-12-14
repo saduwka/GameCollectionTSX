@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-import { resetIgdbToken } from "../workers/rawg-proxy/src/igdb/client.ts";
+import { igdbQuery, resetIgdbToken, setIgdbPace } from "../workers/rawg-proxy/src/igdb/client.ts";
 import { IGDB_ID_OFFSET, fromPublicId } from "../workers/rawg-proxy/src/igdb/catalog.ts";
+import { clearRecentDetails } from "../workers/rawg-proxy/src/igdb/details.ts";
 import { routeIgdb } from "../workers/rawg-proxy/src/igdb/router.ts";
 import { buildGamesQuery, handleGames, handleGenres, handlePlatform, handlePlatforms, toRawgGame } from "../workers/rawg-proxy/src/igdb/games.ts";
 
@@ -51,6 +52,29 @@ describe("igdb game mapping", () => {
     assert.ok(game.tags.some((tag) => tag.slug === "horror"));
     assert.ok(game.tags.some((tag) => tag.slug === "singleplayer"));
     assert.equal(game.playtime, 73);
+  });
+});
+
+setIgdbPace(0);
+
+describe("igdb request pacing", () => {
+  it("spaces calls apart and retries a 429 twice before giving up", async () => {
+    resetIgdbToken();
+    setIgdbPace(40);
+    const times: number[] = [];
+    let limited = 2;
+    const fakeFetch = (async (input: string | URL) => {
+      if (String(input).includes("oauth2/token")) return Response.json({ access_token: "t", expires_in: 5_000_000 });
+      times.push(Date.now());
+      if (limited-- > 0) return new Response("slow down", { status: 429 });
+      return Response.json([{ id: 1 }]);
+    }) as typeof fetch;
+    const env = { IGDB_CLIENT_ID: "id", IGDB_CLIENT_SECRET: "secret" };
+    const result = await igdbQuery<{ id: number }[]>(env, "games", "fields id;", fakeFetch);
+    setIgdbPace(0);
+    assert.deepEqual(result, [{ id: 1 }]);
+    assert.equal(times.length, 3);
+    assert.ok(times[1] - times[0] >= 35 && times[2] - times[1] >= 35);
   });
 });
 
@@ -114,7 +138,21 @@ describe("igdb game details", () => {
   const id = 119133 + IGDB_ID_OFFSET;
   const get = (sub?: string) => routeIgdb(new URL(`https://w.example/games/${id}${sub ? `/${sub}` : ""}`), env, fakeFetch);
 
-  beforeEach(() => resetIgdbToken());
+  beforeEach(() => {
+    resetIgdbToken();
+    clearRecentDetails();
+  });
+
+  it("asks IGDB once for the detail and its sub-routes", async () => {
+    let gameCalls = 0;
+    const counting = (async (input: string | URL, init?: RequestInit) => {
+      if (String(input).endsWith("/games")) gameCalls += 1;
+      return fakeFetch(input, init);
+    }) as typeof fetch;
+    const url = (sub: string) => new URL(`https://w.example/games/${id}/${sub}`);
+    await Promise.all(["screenshots", "stores", "additions", "game-series"].map((sub) => routeIgdb(url(sub), env, counting)));
+    assert.equal(gameCalls, 1);
+  });
 
   it("maps the detail payload to what getGameDetails reads", async () => {
     const { body } = (await get())! as { body: Record<string, unknown> & { description_raw: string; website: string; developers: unknown; publishers: unknown; background_image_additional: string } };

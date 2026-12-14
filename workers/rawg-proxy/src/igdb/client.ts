@@ -10,6 +10,7 @@ let cachedToken: { value: Promise<string>; expiresAt: number } | null = null;
 
 export const resetIgdbToken = () => {
   cachedToken = null;
+  nextSlot = 0;
 };
 
 const fetchToken = async (env: IgdbEnv, fetchImpl: typeof fetch) => {
@@ -40,14 +41,31 @@ const getToken = (env: IgdbEnv, fetchImpl: typeof fetch) => {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** POST an Apicalypse query. Retries once on a stale token (401) or the 4 req/s limit (429). */
+// IGDB allows 4 requests a second per client id. One isolate spaces its own calls a little wider than that.
+let paceMs = 260;
+let nextSlot = 0;
+
+export const setIgdbPace = (ms: number) => {
+  paceMs = ms;
+  nextSlot = 0;
+};
+
+const pace = async () => {
+  const now = Date.now();
+  const at = Math.max(now, nextSlot);
+  nextSlot = at + paceMs;
+  if (at > now) await wait(at - now);
+};
+
+/** POST an Apicalypse query. Retries on a stale token (401) or the 4 req/s limit (429). */
 export const igdbQuery = async <T>(
   env: IgdbEnv,
   endpoint: string,
   query: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<T> => {
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await pace();
     const response = await fetchImpl(`${API_BASE}/${endpoint}`, {
       method: "POST",
       headers: {
@@ -59,8 +77,8 @@ export const igdbQuery = async <T>(
       signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 401) resetIgdbToken();
-    if ((response.status === 401 || response.status === 429) && attempt === 0) {
-      await wait(response.status === 429 ? 400 : 0);
+    if ((response.status === 401 || response.status === 429) && attempt < 2) {
+      await wait(response.status === 429 ? 400 * (attempt + 1) : 0);
       continue;
     }
     if (!response.ok) throw new Error(`igdb ${endpoint} ${response.status}`);

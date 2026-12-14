@@ -1,4 +1,7 @@
 import { RAWG_BASE, scrubPayload } from "../proxy";
+import type { IgdbEnv } from "../igdb/client";
+import { handleGames } from "../igdb/games";
+import { hasIgdb } from "../igdb/router";
 import {
   RECIPES,
   filterPool,
@@ -12,8 +15,8 @@ import {
   type TonightGame,
 } from "../../../../src/services/recommendations/tonightScore";
 
-interface TonightEnv {
-  RAWG_API_KEY: string;
+interface TonightEnv extends IgdbEnv {
+  RAWG_API_KEY?: string;
 }
 
 const queryString = (recipeQuery: Recipe["queries"][number], platforms: number[]) => {
@@ -26,6 +29,22 @@ const queryString = (recipeQuery: Recipe["queries"][number], platforms: number[]
   params.set("page_size", "40");
   params.set("exclude_additions", "true");
   return params;
+};
+
+// IGDB allows 4 requests a second and each list costs three, so the recipe queries run one after another.
+const fetchIgdbPages = async (recipe: Recipe, platforms: number[], env: IgdbEnv, fetchImpl: typeof fetch) => {
+  const games: RawListGame[] = [];
+  for (const recipeQuery of recipe.queries) {
+    const url = new URL("https://tonight.internal/games");
+    queryString(recipeQuery, platforms).forEach((value, key) => url.searchParams.set(key, value));
+    try {
+      const page = await handleGames(url, env, fetchImpl);
+      games.push(...page.results as unknown as RawListGame[]);
+    } catch {
+      // A failed query only thins the pool, as with RAWG.
+    }
+  }
+  return games;
 };
 
 export const fetchRecipePages = async (
@@ -75,7 +94,7 @@ export const handleTonight = async (
   if (!parsed) {
     return Response.json({ error: "bad_params" }, { status: 400 });
   }
-  if (!env.RAWG_API_KEY) {
+  if (!env.RAWG_API_KEY && !hasIgdb(env)) {
     return Response.json({ error: "upstream_unavailable" }, { status: 502 });
   }
 
@@ -86,7 +105,9 @@ export const handleTonight = async (
   if (cached) {
     pool = await cached.json() as TonightGame[];
   } else {
-    const raw = await fetchRecipePages(RECIPES[parsed.mood], parsed.platforms, env.RAWG_API_KEY, fetchImpl);
+    const raw = hasIgdb(env)
+      ? await fetchIgdbPages(RECIPES[parsed.mood], parsed.platforms, env, fetchImpl)
+      : await fetchRecipePages(RECIPES[parsed.mood], parsed.platforms, env.RAWG_API_KEY ?? "", fetchImpl);
     pool = assemblePool(raw, RECIPES[parsed.mood]);
     if (pool.length === 0) {
       return Response.json({ error: "upstream_unavailable" }, { status: 502 });
@@ -107,6 +128,6 @@ export const handleTonight = async (
     generatedAt: new Date().toISOString(),
     pool: pool.length,
     results,
-  }, env.RAWG_API_KEY, incoming.origin);
+  }, env.RAWG_API_KEY ?? "", incoming.origin);
   return Response.json(payload);
 };
