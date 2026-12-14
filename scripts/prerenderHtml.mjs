@@ -53,6 +53,6 @@ export const validatePrerenderedHtml = (html, route) => {
   }
   if (!/<h1\b[^>]*>[\s\S]*?\S[\s\S]*?<\/h1>/i.test(html)) throw new Error("missing h1");
   if (html.includes("api.rawg.io") || /[?&]key=/.test(html)) {
-    throw new Error("prerendered html contains an API key or upstream RAWG url");
+    throw new Error("prerendered html contains an API key or upstream catalog url");
   }
 };

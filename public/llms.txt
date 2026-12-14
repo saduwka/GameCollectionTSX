@@ -19,7 +19,7 @@
 - [Русский llms.txt](https://gamecollection-ff71a.web.app/ru/llms.txt)
 
 ## Data
-Titles, covers, genres, platforms, and community scores come from RAWG. Scores are shown with a scale.
+Titles, covers, genres, platforms, and community scores come from IGDB. Scores are shown with a scale.
 
 ## Sitemap
 https://gamecollection-ff71a.web.app/sitemap-index.xml

@@ -18,5 +18,5 @@ export const hasCollectionLocale = (slug, locale) =>
 
 /** Games referenced by editorial collections (for catalog pin). */
 export const pinnedGameIds = [
-  455597, 58827, 654, 304247, 13566, 364942, 568931, 274755, 28121, 262382, 58764, 46508, 9767, 22121,
+  10135243, 10103341, 10017000, 10116753, 10027117, 10115843, 10134799, 10113112, 10040477, 10026472, 10011737, 10009643, 10014593, 10026226,
 ];

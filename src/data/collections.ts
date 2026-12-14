@@ -20,48 +20,48 @@ export type {
 /** Shared game order and display names (locale-independent). */
 const COLLECTION_SHELL: Record<string, { gameIds: number[]; gameNames: Record<number, string> }> = {
   "coop-pc": {
-    gameIds: [455597, 58827, 654],
+    gameIds: [10135243, 10103341, 10017000],
     gameNames: {
-      455597: "It Takes Two",
-      58827: "Overcooked! 2",
-      654: "Stardew Valley",
+      10135243: "It Takes Two",
+      10103341: "Overcooked! 2",
+      10017000: "Stardew Valley",
     },
   },
   "short-evening": {
-    gameIds: [304247, 13566, 364942, 568931, 58827],
+    gameIds: [10116753, 10027117, 10115843, 10134799, 10103341],
     gameNames: {
-      304247: "A Short Hike",
-      13566: "Into the Breach",
-      364942: "Unpacking",
-      568931: "Dorfromantik",
-      58827: "Overcooked! 2",
+      10116753: "A Short Hike",
+      10027117: "Into the Breach",
+      10115843: "Unpacking",
+      10134799: "Dorfromantik",
+      10103341: "Overcooked! 2",
     },
   },
   relax: {
-    gameIds: [364942, 568931, 654, 304247],
+    gameIds: [10115843, 10134799, 10017000, 10116753],
     gameNames: {
-      364942: "Unpacking",
-      568931: "Dorfromantik",
-      654: "Stardew Valley",
-      304247: "A Short Hike",
+      10115843: "Unpacking",
+      10134799: "Dorfromantik",
+      10017000: "Stardew Valley",
+      10116753: "A Short Hike",
     },
   },
   "like-hades": {
-    gameIds: [274755, 28121, 13566],
+    gameIds: [10113112, 10040477, 10027117],
     gameNames: {
-      274755: "Hades",
-      28121: "Slay the Spire",
-      13566: "Into the Breach",
+      10113112: "Hades",
+      10040477: "Slay the Spire",
+      10027117: "Into the Breach",
     },
   },
   "story-driven": {
-    gameIds: [262382, 58764, 46508, 9767, 22121],
+    gameIds: [10026472, 10011737, 10009643, 10014593, 10026226],
     gameNames: {
-      262382: "Disco Elysium",
-      58764: "Outer Wilds",
-      46508: "Return of the Obra Dinn",
-      9767: "Hollow Knight",
-      22121: "Celeste",
+      10026472: "Disco Elysium",
+      10011737: "Outer Wilds",
+      10009643: "Return of the Obra Dinn",
+      10014593: "Hollow Knight",
+      10026226: "Celeste",
     },
   },
 };
