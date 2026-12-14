@@ -39,8 +39,11 @@ import { searchGameDeals, getStoreName, fetchCheapSharkStores } from "../../serv
 import { getGameMedia } from "../../services/media/youtubeService";
 import { fetchSuggestedGames } from "../../services/games/fetchGames";
 import { esrbKey, formatRelease, localizedGenre, localizedTag } from "../../seo/labels";
+import { ChevronDown, ArrowLeft, Star } from "lucide-react";
 import LoginButton from "../../components/LoginButton/LoginButton";
 import styles from './GamePage.module.scss';
+
+type GameTab = "overview" | "gallery" | "buy" | "similar";
 
 const STATUS_OPTIONS: GameStatus[] = ["Backlog", "Playing", "Completed", "Dropped", "Wishlist", "Liked", "Not Interested"];
 
@@ -50,9 +53,7 @@ const GamePage: React.FC = () => {
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [extraTrailers, setExtraTrailers] = useState(false);
-  const [wideLayout, setWideLayout] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches
-  );
+  const [activeTab, setActiveTab] = useState<GameTab>("overview");
   const navigate = useNavigate();
   const { user } = useAuth();
   const { deviceIds } = useMyDevices();
@@ -154,13 +155,6 @@ const GamePage: React.FC = () => {
   }, [deviceIds, gameDetails, platformId]);
 
   const collectionStatus = collectionData?.status || null;
-
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
-    const onChange = () => setWideLayout(media.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
 
   useEffect(() => {
     if (collectionData) {
@@ -354,6 +348,27 @@ const GamePage: React.FC = () => {
       )
     : t("catalog.description");
 
+  const tabs: GameTab[] = game
+    ? [
+        "overview",
+        ...(allImages.length > 0 || trailers.length > 0 ? (["gallery"] as GameTab[]) : []),
+        ...((game.stores?.length ?? 0) > 0 || dealsLoading || namedDeals.length > 0 || (game.released && parseInt(game.released.split("-")[0]) < 2000)
+          ? (["buy"] as GameTab[])
+          : []),
+        ...(similarGames.length > 0 || (game.additions?.length ?? 0) > 0 || (game.game_series?.length ?? 0) > 0
+          ? (["similar"] as GameTab[])
+          : []),
+      ]
+    : ["overview"];
+  const onTabKey = (e: React.KeyboardEvent, tab: GameTab) => {
+    const at = tabs.indexOf(tab);
+    const next = e.key === "ArrowRight" ? tabs[(at + 1) % tabs.length] : e.key === "ArrowLeft" ? tabs[(at - 1 + tabs.length) % tabs.length] : null;
+    if (!next) return;
+    e.preventDefault();
+    setActiveTab(next);
+    document.getElementById(`gp-tab-${next}`)?.focus();
+  };
+
   return (
     <>
       {game && (
@@ -383,7 +398,7 @@ const GamePage: React.FC = () => {
         <div className={styles.gamePageContainer} data-seo-ready={!gameDetails.primaryGenre?.slug || similarFetched || similarFailed || similarWaited ? "true" : undefined}>
           <nav className={styles.crumbs} aria-label="breadcrumb">
             <button type="button" onClick={() => navigate(-1)} className={styles.backButton} aria-label={t("game_page.back")}>
-              ←
+              <ArrowLeft size={20} aria-hidden="true" />
             </button>
             <Link to={homePath()}>{t("common.home")}</Link>
             <span aria-hidden="true">/</span>
@@ -401,19 +416,21 @@ const GamePage: React.FC = () => {
           </nav>
 
           <div className={styles.hero}>
-            {gameDetails.background_image ? (
-              <img
-                className={styles.cover}
-                src={gameDetails.background_image}
-                alt=""
-                width={640}
-                height={360}
-                fetchPriority="high"
-              />
-            ) : null}
-            <div>
+            <div className={styles.poster}>
+              {gameDetails.background_image ? (
+                <img
+                  className={styles.cover}
+                  src={gameDetails.background_image}
+                  alt=""
+                  width={360}
+                  height={480}
+                  fetchPriority="high"
+                />
+              ) : null}
+            </div>
+            <div className={styles.heroMain}>
               <h1 className={styles.gamePageHeader}>{gameDetails.name}</h1>
-              <p className={styles.kicker}>
+              <p className={styles.meta}>
                 {[
                   gameDetails.released?.slice(0, 4),
                   localizedGenre(gameDetails.genres[0] || "", i18n.language.startsWith("en"), gameDetails.primaryGenre?.slug) || (i18n.language.startsWith("en") ? gameDetails.genres[0] : ""),
@@ -422,7 +439,84 @@ const GamePage: React.FC = () => {
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <EveningFacts game={gameDetails} />
+
+              <div className={styles.topActions}>
+                <div className={styles.split}>
+                  <button
+                    type="button"
+                    className={styles.primaryAction}
+                    onClick={() => (user ? setStatusMenuOpen((open) => !open) : toast.error(t("game_page.toasts.sign_in")))}
+                    disabled={isCollectionActionLoading}
+                    aria-haspopup={user ? "menu" : undefined}
+                    aria-expanded={user ? statusMenuOpen : undefined}
+                  >
+                    {collectionStatus ? t(`game_page.status.${collectionStatus}`) : t("game_page.add_to_collection")}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.caretAction}
+                    onClick={() => (user ? setStatusMenuOpen((open) => !open) : toast.error(t("game_page.toasts.sign_in")))}
+                    disabled={isCollectionActionLoading}
+                    aria-label={t("game_page.status_menu")}
+                    aria-haspopup={user ? "menu" : undefined}
+                    aria-expanded={user ? statusMenuOpen : undefined}
+                  >
+                    <ChevronDown size={18} aria-hidden="true" />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleToggleCompare(gameDetails)}
+                  className={`${styles.compareButton} ${isInComparison(gameDetails.id) ? styles.compareButtonActive : ""}`}
+                  aria-pressed={isInComparison(gameDetails.id)}
+                >
+                  {isInComparison(gameDetails.id) ? t("game_page.in_compare") : t("compare.add_hint")}
+                </button>
+              </div>
+              {user && statusMenuOpen && (
+                <div className={styles.statusMenu} role="menu">
+                  {STATUS_OPTIONS.map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      role="menuitem"
+                      className={status === collectionStatus ? styles.statusActive : undefined}
+                      onClick={() => {
+                        setStatusMenuOpen(false);
+                        handleStatusChange(status);
+                      }}
+                    >
+                      {t(`game_page.status.${status}`)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!user && (
+                <div className={styles.guestLine}>
+                  <span>{t("game_page.toasts.sign_in")}</span>
+                  <LoginButton compact />
+                </div>
+              )}
+
+              <EveningFacts game={gameDetails} onWhereToPlay={() => { if (tabs.includes("buy")) { setActiveTab("buy"); window.requestAnimationFrame(() => document.getElementById("where-to-play")?.scrollIntoView()); } }} />
+
+              <div className={styles.scoreRow}>
+                {gameDetails.metacritic ? (
+                  <span className={styles.scoreChip}>
+                    <b>{gameDetails.metacritic}</b> {t("game_page.details.metacritic").replace(/:$/, "")}
+                  </span>
+                ) : null}
+                {gameDetails.rating ? (
+                  <span className={styles.scoreChip}>
+                    <b>{gameDetails.rating}</b> / 5 {t("game_page.details.rawg_rating").replace(/:$/, "")}
+                  </span>
+                ) : null}
+                {gameDetails.playtime ? (
+                  <span className={styles.scoreChip}>
+                    <b>{gameDetails.playtime}</b> {t("game_page.details.hours", { hours: "" }).trim()}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </div>
 
@@ -448,53 +542,34 @@ const GamePage: React.FC = () => {
             </div>
           )}
 
-          <div className={styles.topActions}>
-            {user ? (
+          <div className={styles.tabs} role="tablist" aria-label={t("game_page.tabs.label")}>
+            {tabs.map((tab) => (
               <button
+                key={tab}
                 type="button"
-                className={styles.primaryAction}
-                onClick={() => setStatusMenuOpen((open) => !open)}
-                disabled={isCollectionActionLoading}
+                role="tab"
+                id={`gp-tab-${tab}`}
+                aria-selected={activeTab === tab}
+                aria-controls={`gp-panel-${tab}`}
+                tabIndex={activeTab === tab ? 0 : -1}
+                className={styles.tab}
+                onClick={() => setActiveTab(tab)}
+                onKeyDown={(e) => onTabKey(e, tab)}
               >
-                {collectionStatus ? t(`game_page.status.${collectionStatus}`) : t("game_page.add_to_collection")}
+                {t(`game_page.tabs.${tab}`)}
               </button>
-            ) : (
-              <LoginButton />
-            )}
-            <button
-              onClick={() => handleToggleCompare(gameDetails)}
-              className={`${styles.compareButton} ${isInComparison(gameDetails.id) ? styles.compareButtonActive : ""}`}
-              aria-pressed={isInComparison(gameDetails.id)}
-            >
-              {isInComparison(gameDetails.id) ? t("game_page.in_compare") : t("compare.add_hint")}
-            </button>
+            ))}
           </div>
-          {user && statusMenuOpen && (
-            <div className={styles.statusMenu}>
-              {STATUS_OPTIONS.map((status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => {
-                    setStatusMenuOpen(false);
-                    handleStatusChange(status);
-                  }}
-                >
-                  {t(`game_page.status.${status}`)}
-                </button>
-              ))}
-            </div>
-          )}
 
-          <div className={styles.gameWrapper}>
-            <div className={styles.gamePageDetails}>
+          <div role="tabpanel" id="gp-panel-overview" aria-labelledby="gp-tab-overview" hidden={activeTab !== "overview"} className={styles.panel}>
               {collectionStatus && (
                 <div className={styles.personalSection}>
                   <h2 className={styles.sectionHeading}>{t("game_page.my_game")}</h2>
                   <div className={styles.progressTracker}>
                     <div className={styles.inputGroup}>
-                      <label className={styles.statusLabel}>{t('game_page.playing_on')}</label>
+                      <label className={styles.statusLabel} htmlFor="gp-playing-on">{t('game_page.playing_on')}</label>
                       <select 
+                        id="gp-playing-on"
                         className={styles.statusSelect}
                         value={playingOn}
                         onChange={(e) => handlePlatformSelect(e.target.value)}
@@ -509,8 +584,9 @@ const GamePage: React.FC = () => {
                     </div>
 
                     <div className={styles.inputGroup}>
-                      <label className={styles.statusLabel}>{t('game_page.hours_played')}</label>
+                      <label className={styles.statusLabel} htmlFor="gp-hours">{t('game_page.hours_played')}</label>
                       <input 
+                        id="gp-hours"
                         type="number" 
                         min="0"
                         step="0.5"
@@ -522,8 +598,9 @@ const GamePage: React.FC = () => {
 
                     {collectionStatus === "Completed" && (
                       <div className={styles.inputGroup}>
-                        <label className={styles.statusLabel}>{t('game_page.completed_at')}</label>
+                        <label className={styles.statusLabel} htmlFor="gp-completed">{t('game_page.completed_at')}</label>
                         <input 
+                          id="gp-completed"
                           type="date"
                           className={styles.dateInput}
                           value={completedAt}
@@ -534,16 +611,19 @@ const GamePage: React.FC = () => {
                   </div>
 
                   <div className={styles.ratingBox}>
-                    <label className={styles.statusLabel}>{t('game_page.my_rating')}</label>
-                    <div className={styles.stars}>
+                    <span className={styles.statusLabel} id="gp-rating-label">{t('game_page.my_rating')}</span>
+                    <div className={styles.stars} role="group" aria-labelledby="gp-rating-label">
                       {[...Array(10)].map((_, i) => (
-                        <span 
-                          key={i} 
+                        <button
+                          type="button"
+                          key={i}
                           className={`${styles.star} ${i < personalRating ? styles.starActive : ""}`}
                           onClick={() => handleRatingChange(i + 1)}
+                          aria-label={`${t('game_page.my_rating')} ${i + 1}`}
+                          aria-pressed={i < personalRating}
                         >
-                          ★
-                        </span>
+                          <Star size={18} aria-hidden="true" />
+                        </button>
                       ))}
                       <span className={styles.ratingNumber}>{personalRating || 0} / 10</span>
                     </div>
@@ -577,6 +657,7 @@ const GamePage: React.FC = () => {
                 </div>
               )}
 
+            <div className={styles.gamePageDetails}>
               <p>
                 <strong>{t('game_page.details.release_date')}</strong>{" "}
                 {formatRelease(currentPlatformInfo?.released_at || gameDetails.released, i18n.language)}
@@ -680,6 +761,80 @@ const GamePage: React.FC = () => {
                 </p>
               )}
 
+            </div>
+
+          {(youtubeLoading || youtubeMedia.ost.length > 0) && (
+          <div className={styles.fold}>
+          <YouTubeSection 
+            title={t('game_page.details.soundtracks')} 
+            videos={youtubeMedia.ost} 
+            loading={youtubeLoading} 
+          />
+          </div>
+          )}
+          {(youtubeLoading || youtubeMedia.reviews.length > 0) && (
+          <div className={styles.fold}>
+          <YouTubeSection 
+            title={t('game_page.details.reviews')} 
+            videos={youtubeMedia.reviews} 
+            loading={youtubeLoading} 
+          />
+          </div>
+          )}
+          </div>
+
+          <div role="tabpanel" id="gp-panel-gallery" aria-labelledby="gp-tab-gallery" hidden={activeTab !== "gallery"} className={styles.panel}>
+            {allImages.length > 0 && (
+                <section className={styles.fold}>
+<h2 className={styles.sectionHeading}>{t('game_page.details.gallery')}</h2>
+                <div className={styles.screenshotsSection}>
+                  <div className={styles.screenshotsGallery}>
+                    {allImages.map((src, index) => (
+                      <img
+                        key={index}
+                        className={styles.screenshotImage}
+                        src={src}
+                        alt={`${gameDetails.name} screenshot ${index + 1}`}
+                        loading="lazy"
+                        width={1280}
+                        height={720}
+                        onClick={() => setModalIndex(index)}
+                      />
+                    ))}
+                  </div>
+                </div>
+                </section>
+              )}
+          {trailers.length > 0 && (
+            <section className={styles.fold}>
+<h2 className={styles.sectionHeading}>{t('game_page.details.trailers')}</h2>
+            <div className={styles.trailersSection}>
+              <div className={styles.trailersGallery}>
+                {(extraTrailers ? trailers : trailers.slice(0, 1)).map((src, index) => (
+                  <div key={src} className={styles.trailerItem}>
+                    <video
+                      controls
+                      width="100%"
+                      poster={gameDetails.trailerPosters?.[index] || gameDetails.background_image}
+                      src={src}
+                      title={`${gameDetails.name} trailer ${index + 1}`}
+                    >
+                      {t('game_page.details.browser_unsupported')}
+                    </video>
+                  </div>
+                ))}
+              </div>
+              {trailers.length > 1 && !extraTrailers && (
+                <button type="button" className={styles.textButton} onClick={() => setExtraTrailers(true)}>
+                  {t("game_page.details.more_trailers", { count: trailers.length - 1 })}
+                </button>
+              )}
+            </div>
+            </section>
+          )}
+          </div>
+
+          <div role="tabpanel" id="gp-panel-buy" aria-labelledby="gp-tab-buy" hidden={activeTab !== "buy"} className={styles.panel}>
               {/* Retro Integration */}
               {gameDetails.released && parseInt(gameDetails.released.split("-")[0]) < 2000 && (
                 <div className={styles.retroSection}>
@@ -697,10 +852,10 @@ const GamePage: React.FC = () => {
                 </div>
               )}
 
-              <div id="where-to-play">
+            <div id="where-to-play">
               {gameDetails.stores && gameDetails.stores.length > 0 && (
-                <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
-                  <summary>{t('game_page.details.official_stores')}</summary>
+                <section className={styles.fold}>
+<h2 className={styles.sectionHeading}>{t('game_page.details.official_stores')}</h2>
                 <div className={styles.storesSection}>
                   <div className={styles.storesList}>
                     {gameDetails.stores.filter((store) => store.store.name).map((s) => (
@@ -717,11 +872,11 @@ const GamePage: React.FC = () => {
                     ))}
                   </div>
                 </div>
-                </details>
+                </section>
               )}
               {(dealsLoading || namedDeals.length > 0) && (
-                <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
-                  <summary>{t('game_page.details.best_deals')}</summary>
+                <section className={styles.fold}>
+<h2 className={styles.sectionHeading}>{t('game_page.details.best_deals')}</h2>
                 <div className={styles.dealsSection}>
                   <p className={styles.rawgNote}>{t("game_page.prices_note")}</p>
                   {dealsLoading ? (
@@ -747,86 +902,12 @@ const GamePage: React.FC = () => {
                     </div>
                   )}
                 </div>
-                </details>
-              )}
-              </div>
-            </div>
-
-            <div className={styles.gameMediaContainer}>
-              {allImages.length > 0 && (
-                <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
-                  <summary>{t('game_page.details.gallery')}</summary>
-                <div className={styles.screenshotsSection}>
-                  <div className={styles.screenshotsGallery}>
-                    {allImages.map((src, index) => (
-                      <img
-                        key={index}
-                        className={styles.screenshotImage}
-                        src={src}
-                        alt={`${gameDetails.name} screenshot ${index + 1}`}
-                        loading="lazy"
-                        width={1280}
-                        height={720}
-                        onClick={() => setModalIndex(index)}
-                      />
-                    ))}
-                  </div>
-                </div>
-                </details>
+                </section>
               )}
             </div>
           </div>
 
-          {trailers.length > 0 && (
-            <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
-              <summary>{t('game_page.details.trailers')}</summary>
-            <div className={styles.trailersSection}>
-              <div className={styles.trailersGallery}>
-                {(extraTrailers ? trailers : trailers.slice(0, 1)).map((src, index) => (
-                  <div key={src} className={styles.trailerItem}>
-                    <video
-                      controls
-                      width="100%"
-                      poster={gameDetails.trailerPosters?.[index] || gameDetails.background_image}
-                      src={src}
-                      title={`${gameDetails.name} trailer ${index + 1}`}
-                    >
-                      {t('game_page.details.browser_unsupported')}
-                    </video>
-                  </div>
-                ))}
-              </div>
-              {trailers.length > 1 && !extraTrailers && (
-                <button type="button" className={styles.textButton} onClick={() => setExtraTrailers(true)}>
-                  {t("game_page.details.more_trailers", { count: trailers.length - 1 })}
-                </button>
-              )}
-            </div>
-            </details>
-          )}
-
-          {(youtubeLoading || youtubeMedia.ost.length > 0) && (
-          <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
-            <summary>{t('game_page.details.soundtracks')}</summary>
-          <YouTubeSection 
-            title={t('game_page.details.soundtracks')} 
-            videos={youtubeMedia.ost} 
-            loading={youtubeLoading} 
-          />
-          </details>
-          )}
-
-          {(youtubeLoading || youtubeMedia.reviews.length > 0) && (
-          <details className={styles.fold} {...(wideLayout ? { open: true } : {})}>
-            <summary>{t('game_page.details.reviews')}</summary>
-          <YouTubeSection 
-            title={t('game_page.details.reviews')} 
-            videos={youtubeMedia.reviews} 
-            loading={youtubeLoading} 
-          />
-          </details>
-          )}
-
+          <div role="tabpanel" id="gp-panel-similar" aria-labelledby="gp-tab-similar" hidden={activeTab !== "similar"} className={styles.panel}>
           {similarGames.length > 0 && (
             <div className={styles.relatedSection}>
               <h2 className={styles.sectionHeading}>{t("game_page.similar")}</h2>
@@ -898,6 +979,7 @@ const GamePage: React.FC = () => {
               </div>
             </div>
           )}
+          </div>
 
           <RawgCredit />
 

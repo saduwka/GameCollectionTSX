@@ -27,6 +27,7 @@ import Button from "../../components/ui/Button";
 import Ticket from "../../components/ui/Ticket";
 import { collectionShelfPath, gamePath } from "../../seo/canonicalUrl";
 import styles from "./ProfilePage.module.scss";
+import { Star } from "lucide-react";
 
 // ── Diary helpers ─────────────────────────────────────────────────────────────
 
@@ -45,9 +46,13 @@ const StarRating = ({ value }: { value: number }) => {
   const half = value % 2 === 1;
   return (
     <span aria-label={`${value / 2} / 5`}>
-      {"★".repeat(full)}
+      {Array.from({ length: full }).map((_, i) => (
+        <Star key={`f${i}`} size={14} fill="currentColor" aria-hidden="true" />
+      ))}
       {half ? "½" : ""}
-      {"☆".repeat(Math.max(0, 5 - full - (half ? 1 : 0)))}
+      {Array.from({ length: Math.max(0, 5 - full - (half ? 1 : 0)) }).map((_, i) => (
+        <Star key={`e${i}`} size={14} aria-hidden="true" />
+      ))}
     </span>
   );
 };

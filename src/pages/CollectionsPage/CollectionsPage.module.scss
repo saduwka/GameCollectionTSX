@@ -7,21 +7,26 @@
 .crumbs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 4px 8px;
   margin: 0 0 16px;
-  color: var(--dim);
-  font-family: var(--mono);
-  font-size: 12px;
+  color: var(--mute);
+  font-size: var(--fs-s);
 
   a {
-    color: inherit;
+    color: var(--dim);
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
   }
 }
 
 .page h1 {
   margin: 0 0 20px;
-  font-size: 2rem;
-  line-height: 1.15;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .intro {
@@ -43,27 +48,33 @@
   gap: 16px;
   margin: 0 0 16px;
   padding: 16px;
-  background: var(--ticket);
-  color: var(--ticket-ink);
-  border-radius: 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--faint);
+  color: var(--ink);
+  border-radius: var(--r-m);
 }
 
 .cover {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 8px;
-  background: var(--ticket-rule);
+  border-radius: var(--r-s);
+  background: var(--paper-3);
 }
 
 .game h2 {
   margin: 0 0 8px;
-  font-size: 1.15rem;
+  font-size: var(--fs-l);
+  text-wrap: balance;
 }
 
-.game h2 a,
+.game h2 a {
+  color: var(--ink);
+}
+
 .open {
-  color: var(--ticket-ink);
+  color: var(--hot);
+  text-underline-offset: 3px;
 }
 
 .open {
@@ -89,9 +100,11 @@
 
 .facts dt {
   margin: 0;
-  color: var(--dim);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--mute);
   line-height: 1.4;
 }
 
@@ -115,5 +128,9 @@
 }
 
 .links a {
-  color: var(--ink);
+  color: var(--hot);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 3px;
 }

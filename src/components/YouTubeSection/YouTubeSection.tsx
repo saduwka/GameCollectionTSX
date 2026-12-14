@@ -2,6 +2,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { YouTubeVideo } from "../../services/media/youtubeService";
+import { Play } from "lucide-react";
 import styles from "./YouTubeSection.module.scss";
 
 interface YouTubeSectionProps {
@@ -16,7 +17,7 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ title, videos, loading 
 
   return (
     <div className={styles.section}>
-      <h3 className={styles.title}>{title}</h3>
+      <h2 className={styles.title}>{title}</h2>
       {loading ? (
         <div className={styles.loader}>{t('common.loading')}</div>
       ) : (
@@ -31,12 +32,12 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ title, videos, loading 
             >
               <div className={styles.thumbnailWrapper}>
                 <img src={video.thumbnail} alt={video.title} className={styles.thumbnail} loading="lazy" width={480} height={360} />
-                <div className={styles.playIcon}>▶</div>
+                <div className={styles.playIcon}><Play size={22} fill="currentColor" aria-hidden="true" /></div>
               </div>
               <div className={styles.info}>
-                <h4 className={styles.videoTitle} title={video.title}>
+                <h3 className={styles.videoTitle} title={video.title}>
                   {video.title.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'")}
-                </h4>
+                </h3>
                 <p className={styles.channelName}>{video.channelTitle}</p>
               </div>
             </a>

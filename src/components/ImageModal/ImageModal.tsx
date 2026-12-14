@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom";
+import { useTranslation } from "react-i18next";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import styles from "./ImageModal.module.scss";
 
 type Props = {
@@ -19,6 +21,7 @@ const ImageModal: React.FC<Props> = ({
   onPrev,
   animationKey
 }) => {
+  const { t } = useTranslation();
   const [touchStart, setTouchStart] = useState<number | null>(null);
 
   useEffect(() => {
@@ -56,28 +59,31 @@ const ImageModal: React.FC<Props> = ({
   const modalContent = (
     <div 
       className={styles.modalOverlay} 
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("game_page.viewer.image_alt", { n: currentIndex + 1, total: images.length })}
       onClick={onClose}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <button className={styles.closeButton} onClick={onClose}>
-        &times;
+      <button type="button" className={styles.closeButton} onClick={onClose} aria-label={t("game_page.viewer.close")} autoFocus>
+        <X size={28} aria-hidden="true" />
       </button>
       
       <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-        <button className={`${styles.modalNavButton} ${styles.prevButton}`} onClick={onPrev}>
-          ←
+        <button className={`${styles.modalNavButton} ${styles.prevButton}`} onClick={onPrev} type="button" aria-label={t("game_page.viewer.prev_image")}>
+          <ArrowLeft size={24} aria-hidden="true" />
         </button>
         
         <img
           key={animationKey}
           src={images[currentIndex]}
-          alt="Modal content"
+          alt={t("game_page.viewer.image_alt", { n: currentIndex + 1, total: images.length })}
           className={`${styles.modalImage} ${styles.modalImageAnimated}`}
         />
         
-        <button className={`${styles.modalNavButton} ${styles.nextButton}`} onClick={onNext}>
-          →
+        <button className={`${styles.modalNavButton} ${styles.nextButton}`} onClick={onNext} type="button" aria-label={t("game_page.viewer.next_image")}>
+          <ArrowRight size={24} aria-hidden="true" />
         </button>
       </div>
     </div>

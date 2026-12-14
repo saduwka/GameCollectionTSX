@@ -14,7 +14,7 @@ const moodKey: Record<Mood, string> = {
   coop: "landing.mood_coop",
 };
 
-const EveningFacts = ({ game }: { game: Game }) => {
+const EveningFacts = ({ game, onWhereToPlay }: { game: Game; onWhereToPlay?: () => void }) => {
   const { t, i18n } = useTranslation();
   const english = i18n.language.startsWith("en");
   const platforms = game.platforms
@@ -84,7 +84,7 @@ const EveningFacts = ({ game }: { game: Game }) => {
           </div>
         )}
       </dl>
-      <a className={styles.whereLink} href="#where-to-play">
+      <a className={styles.whereLink} href="#where-to-play" onClick={onWhereToPlay}>
         {t("game_page.where_to_play")}
       </a>
     </section>

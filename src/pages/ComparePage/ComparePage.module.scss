@@ -17,49 +17,62 @@
 }
 
 .title {
-  font-size: 2.4em;
-  font-weight: 700;
-  color: #fff;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: var(--ink);
   margin: 0 0 8px;
+  text-wrap: balance;
 }
 
 .subtitle {
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--dim);
   font-size: 15px;
   margin: 0;
 }
 
 .clearBtn {
-  background: rgba(255, 80, 80, 0.12);
-  color: #ff8a8a;
-  border: 1px solid rgba(255, 80, 80, 0.3);
-  padding: 10px 18px;
-  border-radius: 8px;
+  background: transparent;
+  color: var(--err);
+  border: 1px solid var(--err);
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-s);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
 .clearBtn:hover {
-  background: rgba(255, 80, 80, 0.22);
+  background: rgba(240, 138, 138, 0.12);
+}
+
+.clearBtn:focus-visible,
+.removeBtn:focus-visible,
+.btnPrimary:focus-visible,
+.gameName:focus-visible,
+.gameImageLink:focus-visible {
+  outline: 2px solid var(--hot);
+  outline-offset: 2px;
 }
 
 .errorBanner {
-  background: rgba(255, 180, 0, 0.1);
-  border: 1px solid rgba(255, 180, 0, 0.3);
-  color: #ffd27a;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: var(--st-liked);
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: var(--r-s);
   margin-bottom: 16px;
   font-size: 14px;
 }
 
 .tableWrapper {
   overflow-x: auto;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--r-m);
+  border: 1px solid var(--faint);
+  background: var(--paper-2);
 }
 
 .table {
@@ -69,20 +82,20 @@
 }
 
 .table thead th {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--paper-3);
   padding: 16px 12px;
   vertical-align: top;
   text-align: left;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--faint-2);
 }
 
 .attrCol {
   width: 200px;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 13px;
+  color: var(--dim);
+  font-size: var(--fs-xs);
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--track-label);
 }
 
 .gameCol {
@@ -100,10 +113,10 @@
 .gameImageLink {
   display: block;
   width: 100%;
-  border-radius: 8px;
+  border-radius: var(--r-s);
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--paper-3);
 }
 
 .gameImage {
@@ -111,57 +124,54 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.2s ease;
-}
-
-.gameImage:hover {
-  transform: scale(1.04);
-}
+  }
 
 .gameName {
-  color: #fff;
+  color: var(--ink);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--fs-m);
   line-height: 1.3;
   text-decoration: none;
 }
 
 .gameName:hover {
-  color: #646cff;
+  color: var(--hot);
 }
 
 .removeBtn {
   background: transparent;
-  color: rgba(255, 138, 138, 0.85);
-  border: 1px solid rgba(255, 80, 80, 0.25);
-  padding: 5px 12px;
-  border-radius: 6px;
-  font-size: 12px;
+  color: var(--err);
+  border: 1px solid var(--faint-2);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-s);
+  font-size: var(--fs-s);
   cursor: pointer;
   font-weight: 500;
 }
 
 .removeBtn:hover {
-  background: rgba(255, 80, 80, 0.12);
+  background: rgba(240, 138, 138, 0.12);
 }
 
 .attrCell {
   padding: 14px 16px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--dim);
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--fs-s);
   text-align: left;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(255, 255, 255, 0.015);
+  border-bottom: 1px solid var(--faint);
+  background: var(--paper-2);
 }
 
 .valueCell {
   padding: 14px 16px;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 14px;
+  color: var(--ink);
+  font-size: var(--fs-s);
   text-align: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  border-left: 1px solid rgba(255, 255, 255, 0.04);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--faint);
+  border-left: 1px solid var(--faint);
 }
 
 .winnerCell {
@@ -172,8 +182,8 @@
 
 .attrCell {
   font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
 }
 
@@ -197,39 +207,35 @@
   padding: 40px 24px;
 }
 
-.emptyEmoji {
-  font-size: 64px;
-  margin-bottom: 16px;
-}
-
 .emptyTitle {
-  font-size: 1.8em;
-  color: #fff;
+  font-size: var(--fs-xl);
+  color: var(--ink);
   margin-bottom: 12px;
+  text-wrap: balance;
 }
 
 .emptyMessage {
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 16px;
+  color: var(--dim);
+  font-size: var(--fs-m);
   max-width: 440px;
   margin-bottom: 24px;
   line-height: 1.6;
 }
 
 .btnPrimary {
-  min-height: 56px;
+  min-height: 48px;
   background: var(--hot);
   color: var(--hot-ink);
   border: none;
-  padding: 0 18px;
+  padding: 0 20px;
   border-radius: var(--r-s);
-  font-size: 15px;
+  font-size: var(--fs-m);
   font-weight: 700;
   cursor: pointer;
 }
 
 .btnPrimary:hover {
-  filter: brightness(1.05);
+  background: $primary-hover;
 }
 
 @media (max-width: 768px) {
@@ -237,13 +243,9 @@
     padding: 20px 12px 60px;
   }
 
-  .title {
-    font-size: 1.6em;
-  }
-
   .attrCol {
     width: 130px;
-    font-size: 11px;
+    font-size: var(--fs-xs);
   }
 
   .attrCell,
