@@ -166,13 +166,23 @@
 
   .compactBar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+
+    .surpriseButton {
+      flex: 1;
+      min-height: 40px;
+    }
+
+    .collapseButton {
+      min-height: 40px;
+    }
   }
 
   .compactSort {
     display: flex;
-    flex: 1;
+    flex: 1 1 100%;
     min-width: 0;
     flex-direction: column;
     gap: 4px;

@@ -320,3 +320,20 @@
   gap: 16px;
   margin-bottom: 24px;
 }
+
+.guestSegments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 8px 14px;
+    border: 1px solid var(--faint);
+    border-radius: var(--r-s);
+    color: var(--dim);
+    font-size: 15px;
+  }
+}

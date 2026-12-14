@@ -72,14 +72,14 @@ const PlatformCard: React.FC<PlatformCardProps> = ({ platform }) => {
       )}
       <div className={styles.platformInfo}>
         <h3 className={styles.platformName}>{platform.name}</h3>
-        {platform.games_count && (
+        {platform.games_count ? (
           <p className={styles.gamesCount}>
             {t("platforms_page.games_count", {
               count: platform.games_count,
               formatted: platform.games_count.toLocaleString(),
             })}
           </p>
-        )}
+        ) : null}
       </div>
     </div>
   );

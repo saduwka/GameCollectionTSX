@@ -46,12 +46,23 @@ describe("igdb game mapping", () => {
     assert.equal(game.rating, 4.44);
     assert.equal(game.metacritic, 96);
     assert.equal(game.released, "2013-09-17");
-    assert.equal(game.background_image, "https://images.igdb.com/igdb/image/upload/t_1080p/shot.jpg");
+    assert.equal(game.background_image, "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cover.jpg");
     assert.deepEqual(game.platforms.map((item) => item.platform.id), [4, 187]);
-    assert.deepEqual(game.genres.map((genre) => genre.slug), ["shooter", "action"]);
+    assert.deepEqual(game.genres.map((genre) => genre.slug), ["action", "shooter"]);
     assert.ok(game.tags.some((tag) => tag.slug === "horror"));
     assert.ok(game.tags.some((tag) => tag.slug === "singleplayer"));
     assert.equal(game.playtime, 73);
+  });
+
+  it("uses the screenshot as hero art only for the detail view", () => {
+    const raw = { id: 7, name: "X", slug: "x", cover: { image_id: "cover" }, screenshots: [{ image_id: "shot" }] };
+    assert.match(toRawgGame(raw, 0, "hero").background_image ?? "", /t_1080p\/shot\.jpg$/);
+    assert.match(toRawgGame(raw, 0).background_image ?? "", /t_cover_big_2x\/cover\.jpg$/);
+  });
+
+  it("puts the most specific genre first", () => {
+    const game = toRawgGame({ id: 8, name: "Y", slug: "y", genres: [31, 12, 5] }, 0);
+    assert.equal(game.genres[0].slug, "role-playing-games-rpg");
   });
 });
 

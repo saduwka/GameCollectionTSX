@@ -59,7 +59,10 @@ export const searchYouTubeVideos = async (query: string, maxResults = 5, lang: s
       publishedAt: item.snippet.publishedAt
     }));
   } catch (error) {
-    console.error("Error fetching YouTube videos:", error);
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    if (status !== 403 && status !== 429) {
+      console.error("Error fetching YouTube videos:", error);
+    }
     return [];
   }
 };

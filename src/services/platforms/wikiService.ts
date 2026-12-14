@@ -16,17 +16,15 @@ export const getWiki = async (query: string, lang: 'ru' | 'en' = 'ru'): Promise<
   const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
   
   try {
-    const response = await axios.get(url, {
-      headers: {
-        'User-Agent': 'GameCollectionTSX/1.0 (https://github.com/saduwka/GameCollectionTSX)'
-      }
-    });
+    const response = await axios.get(url);
     return response.data;
   } catch (error) {
     if (lang === 'ru') {
       return getWiki(query, 'en');
     }
-    console.error(`Error fetching Wiki for ${query}:`, error);
+    if (!axios.isAxiosError(error) || error.response?.status !== 404) {
+      console.error(`Error fetching Wiki for ${query}:`, error);
+    }
     return null;
   }
 };

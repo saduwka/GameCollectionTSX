@@ -195,3 +195,21 @@
   font-size: 16px;
   color: $text-secondary;
 }
+
+.emptyStart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.emptyWide {
+  grid-column: 1 / -1;
+  max-width: 560px;
+}
