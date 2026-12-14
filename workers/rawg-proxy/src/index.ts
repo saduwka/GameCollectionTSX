@@ -1,15 +1,19 @@
 import {
 	buildUpstreamUrl,
+	PARAM_ALLOW,
 	cacheControl,
 	isAllowedPath,
 	publicCacheUrl,
 	scrubPayload,
 } from "./proxy";
+import { hasIgdb, routeIgdb, type IgdbResult } from "./igdb/router";
 import { handleTonightIntent } from "./tonight/handleIntent";
 import { handleTonight } from "./tonight/handleTonight";
 
 export interface Env {
 	RAWG_API_KEY: string;
+	IGDB_CLIENT_ID?: string;
+	IGDB_CLIENT_SECRET?: string;
 	ALLOWED_ORIGINS: string;
 	AI?: Ai;
 	LLM_BASE_URL?: string;
@@ -66,6 +70,35 @@ export default {
 			return withCors(await handleTonight(request, env, ctx), cors);
 		}
 		if (!isAllowedPath(incoming.pathname)) return json({ error: "not_found" }, 404, cors);
+		if (hasIgdb(env)) {
+			// IGDB mode: answer RAWG-shaped JSON. Routes not ported yet fail loudly instead of calling RAWG.
+			const cache = caches.default;
+			// Key on known params only, in a stable order, so stray query strings cannot fill the cache.
+			const keyUrl = new URL(incoming.origin + incoming.pathname);
+			for (const name of [...PARAM_ALLOW].sort()) {
+				const value = incoming.searchParams.get(name);
+				if (value !== null) keyUrl.searchParams.set(name, value);
+			}
+			const cacheKey = new Request(keyUrl.toString(), { method: "GET" });
+			const cached = await cache.match(cacheKey);
+			if (cached) return withCors(cached, cors);
+			let result: IgdbResult | null;
+			try {
+				result = await routeIgdb(incoming, env);
+			} catch {
+				console.error(`igdb unavailable ${incoming.pathname}`);
+				return json({ error: "upstream_unavailable" }, 502, cors);
+			}
+			if (result === null) return json({ error: "not_implemented" }, 501, cors);
+			if (result.status !== 200) return json(result.body, result.status, cors);
+			const headers = new Headers({
+				"Content-Type": "application/json; charset=utf-8",
+				"Cache-Control": cacheControl(incoming.pathname),
+			});
+			const body = JSON.stringify(result.body);
+			ctx.waitUntil(cache.put(cacheKey, new Response(body, { status: 200, headers })).catch(() => undefined));
+			return withCors(new Response(body, { status: 200, headers }), cors);
+		}
 		if (!env.RAWG_API_KEY) return json({ error: "upstream_unavailable" }, 502, cors);
 
 		const upstream = buildUpstreamUrl(incoming.pathname, incoming.searchParams, env.RAWG_API_KEY);

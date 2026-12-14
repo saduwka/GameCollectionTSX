@@ -21,7 +21,7 @@ const LIST_PATHS = [
   /^\/games\/\d+\/(screenshots|movies|additions|game-series|stores|suggested)$/,
 ];
 
-const PARAM_ALLOW = new Set([
+export const PARAM_ALLOW = new Set([
   "page",
   "page_size",
   "ordering",
