@@ -25,11 +25,23 @@ const DETAIL_FIELDS = `${FIELDS},summary,storyline,websites.url,websites.type,in
 const cover = (game: Related) => (game.cover ? `https://images.igdb.com/igdb/image/upload/t_1080p/${game.cover.image_id}.jpg` : "");
 const related = (game: Related) => ({ id: toPublicId(game.id), name: game.name, background_image: cover(game) });
 
-const loadGame = async (env: IgdbEnv, publicId: number, fetchImpl: typeof fetch) => {
+// A game page asks for the detail and six sub-routes at once. They share one IGDB call for a minute.
+const RECENT_MS = 60_000;
+const recent = new Map<number, { at: number; game: Promise<IgdbDetail | null> }>();
+
+export const clearRecentDetails = () => recent.clear();
+
+const loadGame = (env: IgdbEnv, publicId: number, fetchImpl: typeof fetch) => {
   const id = fromPublicId(publicId);
-  if (id === null) return null; // a legacy RAWG id: not resolvable without RAWG
-  const [game] = await igdbQuery<IgdbDetail[]>(env, "games", `fields ${DETAIL_FIELDS}; where id = ${id};`, fetchImpl);
-  return game ?? null;
+  if (id === null) return Promise.resolve(null); // a legacy RAWG id: not resolvable without RAWG
+  const hit = recent.get(id);
+  if (hit && Date.now() - hit.at < RECENT_MS) return hit.game;
+  const game = igdbQuery<IgdbDetail[]>(env, "games", `fields ${DETAIL_FIELDS}; where id = ${id};`, fetchImpl)
+    .then((rows) => rows[0] ?? null);
+  game.catch(() => recent.delete(id));
+  if (recent.size >= 200) recent.clear();
+  recent.set(id, { at: Date.now(), game });
+  return game;
 };
 
 const storeLinks = (game: IgdbDetail) => {
