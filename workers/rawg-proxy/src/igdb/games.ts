@@ -1,8 +1,8 @@
-import { GENRES, TAG_FIELDS, genreByToken, platformByIgdbId, platformByRawgId, toPublicId, type IgdbField } from "./catalog";
+import { GENRES, PLATFORMS, TAG_FIELDS, genreByToken, platformByIgdbId, platformByRawgId, toPublicId, type IgdbField } from "./catalog";
 import { igdbQuery, type IgdbEnv } from "./client";
 
 const GAME_TYPES = "(0,8,9)"; // main game, remake, remaster: no DLC, bundles or editions
-const FIELDS = [
+export const FIELDS = [
   "name", "slug", "first_release_date", "total_rating", "total_rating_count", "aggregated_rating",
   "cover.image_id", "screenshots.image_id", "artworks.image_id", "platforms", "genres", "themes",
   "game_modes", "keywords.slug", "keywords.name",
@@ -86,7 +86,7 @@ export const buildGamesQuery = (params: URLSearchParams, now = Date.now()) => {
   };
 };
 
-interface IgdbGame {
+export interface IgdbGame {
   id: number;
   name: string;
   slug?: string;
@@ -146,16 +146,52 @@ const pageUrl = (incoming: URL, page: number) => {
   return url.toString();
 };
 
+/** Hours to beat per game id. IGDB reports seconds; 0 means unknown, as in RAWG. */
+export const playtimeHours = async (env: IgdbEnv, ids: number[], fetchImpl: typeof fetch = fetch) => {
+  const hours = new Map<number, number>();
+  if (!ids.length) return hours;
+  const times = await igdbQuery<{ game_id: number; normally?: number; hastily?: number }[]>(
+    env, "game_time_to_beats", `fields game_id,hastily,normally; where game_id = (${ids.join(",")}); limit 50;`, fetchImpl,
+  ).catch(() => []);
+  for (const time of times) {
+    const value = Math.round((time.normally ?? time.hastily ?? 0) / 3600);
+    // Unreleased and bogus entries report absurd times.
+    hours.set(time.game_id, value > 300 ? 0 : value);
+  }
+  return hours;
+};
+
 export const handleGames = async (incoming: URL, env: IgdbEnv, fetchImpl: typeof fetch = fetch) => {
   const query = buildGamesQuery(incoming.searchParams);
   const [games, total] = await Promise.all([
     igdbQuery<IgdbGame[]>(env, "games", query.list, fetchImpl),
     igdbQuery<{ count: number }>(env, "games/count", query.count, fetchImpl),
   ]);
+  const hours = await playtimeHours(env, games.map((game) => game.id), fetchImpl);
   return {
     count: total.count,
     next: query.page * query.size < total.count ? pageUrl(incoming, query.page + 1) : null,
     previous: query.page > 1 ? pageUrl(incoming, query.page - 1) : null,
-    results: games.map((game) => toRawgGame(game)),
+    results: games.map((game) => toRawgGame(game, hours.get(game.id))),
   };
+};
+
+export const handleGenres = () => ({
+  count: GENRES.length,
+  results: GENRES.map(({ id, slug, name }) => ({ id, slug, name, games_count: 0, image_background: "" })),
+});
+
+const platformEntry = ({ id, slug, name }: (typeof PLATFORMS)[number]) => ({
+  id, slug, name, games_count: 0, image_background: "", description: "", image: null, year_start: null, year_end: null,
+});
+
+export const handlePlatforms = (search?: string | null) => {
+  const needle = search?.toLowerCase().trim();
+  const results = PLATFORMS.filter((platform) => !needle || platform.name.toLowerCase().includes(needle)).map(platformEntry);
+  return { count: results.length, results };
+};
+
+export const handlePlatform = (id: number) => {
+  const platform = PLATFORMS.find((entry) => entry.id === id);
+  return platform ? platformEntry(platform) : null;
 };

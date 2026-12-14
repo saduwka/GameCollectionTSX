@@ -17,7 +17,7 @@
 - **Личный рейтинг:** Ставьте оценки (1–10) и отслеживайте средний балл своей библиотеки.
 
 ### 🔍 Discovery и Аналитика
-- **Глобальный поиск:** Доступ к базе из 500,000+ игр через RAWG API.
+- **Глобальный поиск:** Доступ к базе игр через IGDB API (прокси на Cloudflare Worker).
 - **Умные фильтры:** Фильтрация по жанрам, годам, платформам и времени прохождения.
 - **Surprise Me!:** Генератор случайной игры на основе ваших интересов и имеющегося железа.
 - **Рекомендации:** Система предлагает игры на основе ваших любимых жанров.
@@ -38,7 +38,7 @@
 - **Frontend:** [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
 - **Сборка:** [Vite](https://vitejs.dev/)
 - **Backend/Database:** [Firebase](https://firebase.google.com/) (Firestore, Auth)
-- **API:** [RAWG API](https://rawg.io/apidocs), [CheapShark API](https://apidocs.cheapshark.com/)
+- **API:** [IGDB API](https://api-docs.igdb.com/), [CheapShark API](https://apidocs.cheapshark.com/)
 - **UI & Styling:** Vanilla CSS (Modules), [React Hot Toast](https://react-hot-toast.com/)
 - **Navigation:** React Router 7
 
@@ -59,14 +59,16 @@
 
 3. **Настройте переменные окружения:**
    Создайте файл `.env` в корневой директории и добавьте ключи Firebase (`VITE_FIREBASE_API_KEY` и остальные).
-   Ключ RAWG в клиентский бандл не попадает. Адрес прокси:
+   Ключи IGDB в клиентский бандл не попадают. Адрес прокси:
    ```env
    VITE_RAWG_PROXY_URL=http://127.0.0.1:8787
    ```
-   Сам ключ положите в `workers/rawg-proxy/.dev.vars` (файл не коммитится):
+   Ключи Twitch-приложения (Client ID и Client Secret с [dev.twitch.tv/console](https://dev.twitch.tv/console)) положите в `workers/rawg-proxy/.dev.vars` (файл не коммитится):
    ```env
-   RAWG_API_KEY=your_rawg_key
+   IGDB_CLIENT_ID=your_twitch_client_id
+   IGDB_CLIENT_SECRET=your_twitch_client_secret
    ```
+   Пока этих двух значений нет, прокси ходит в RAWG с `RAWG_API_KEY`, но бесплатный ключ RAWG закрыт.
 
 4. **Запустите прокси и приложение:**
    ```bash
@@ -76,7 +78,7 @@
    ```bash
    npm run dev
    ```
-   Боевой адрес Worker (`https://playhub-rawg.<аккаунт>.workers.dev`) подставляется в `VITE_RAWG_PROXY_URL` после `npx wrangler login`, `npx wrangler secret put RAWG_API_KEY` и `npx wrangler deploy`. Правила Firestore выкладываются отдельно: `firebase deploy --only firestore:rules`.
+   Боевой адрес Worker (`https://playhub-rawg.<аккаунт>.workers.dev`) подставляется в `VITE_RAWG_PROXY_URL` после `npx wrangler login`, `npx wrangler secret put IGDB_CLIENT_ID`, `npx wrangler secret put IGDB_CLIENT_SECRET` и `npx wrangler deploy`. Правила Firestore выкладываются отдельно: `firebase deploy --only firestore:rules`.
 
 5. **Выложите сайт с пререндером (локально):**
    ```bash

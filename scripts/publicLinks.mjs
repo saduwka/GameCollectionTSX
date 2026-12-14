@@ -1,8 +1,9 @@
-// 300 games is the prerender budget. Pages beyond this list would be thin copies of RAWG.
+// 300 games is the prerender budget. Pages beyond this list would be thin copies of IGDB.
 export const GAME_LIMIT = 300;
 export const CATALOG_PAGE_SIZE = 20;
 export const CATALOG_PAGES = GAME_LIMIT / CATALOG_PAGE_SIZE;
 
+// IGDB has no Casual genre, so it is not listed.
 // A second genre page covers at most 40 games of that genre. If more than 20 of the
 // 300 sitemap games belong to the genre, the rest are reached from /games/page/N/.
 export const GENRE_PAGES = 2;
@@ -14,7 +15,6 @@ export const genres = [
   { slug: "role-playing-games-rpg", ru: "Ролевые", en: "RPG" },
   { slug: "strategy", ru: "Стратегии", en: "Strategy" },
   { slug: "shooter", ru: "Шутеры", en: "Shooter" },
-  { slug: "casual", ru: "Казуальные", en: "Casual" },
   { slug: "simulation", ru: "Симуляторы", en: "Simulation" },
   { slug: "puzzle", ru: "Головоломки", en: "Puzzle" },
   { slug: "arcade", ru: "Аркады", en: "Arcade" },

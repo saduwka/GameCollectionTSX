@@ -7,8 +7,8 @@ const RawgCredit = () => {
   return (
     <p className={styles.credit}>
       {t("common.rawg_credit")}{" "}
-      <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">
-        RAWG
+      <a href="https://www.igdb.com/" target="_blank" rel="noopener noreferrer">
+        IGDB
       </a>
     </p>
   );

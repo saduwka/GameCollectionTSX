@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { scrubPayload } from "../workers/rawg-proxy/src/proxy.ts";
+import { resetIgdbToken, setIgdbPace } from "../workers/rawg-proxy/src/igdb/client.ts";
 import { assemblePool, handleTonight } from "../workers/rawg-proxy/src/tonight/handleTonight.ts";
 import {
   RECIPES,
@@ -116,5 +117,45 @@ describe("tonight pool", () => {
     assert.equal(body.includes("api.rawg.io"), false);
     assert.equal(body.includes("key="), false);
     assert.equal(body.includes("secret-key"), false);
+  });
+});
+
+setIgdbPace(0);
+
+describe("tonight on IGDB", () => {
+  it("builds the pool from IGDB lists one query at a time and needs no RAWG key", async () => {
+    resetIgdbToken();
+    const igdbGame = (id: number) => ({
+      id, name: `Game ${id}`, slug: `game-${id}`, total_rating: 90, total_rating_count: 300, aggregated_rating: 85,
+      first_release_date: 1_600_000_000, genres: [{ id: 31, slug: "adventure", name: "Adventure" }],
+      platforms: [{ id: 6 }], keywords: [{ slug: "short" }],
+    });
+    const endpoints: string[] = [];
+    let inFlight = 0;
+    let peak = 0;
+    const fakeFetch = (async (input: string | URL) => {
+      const url = String(input);
+      if (url.includes("oauth2/token")) return Response.json({ access_token: "t", expires_in: 5_000_000 });
+      endpoints.push(url.split("/v4/")[1]);
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await Promise.resolve();
+      inFlight -= 1;
+      if (url.endsWith("/games/count")) return Response.json({ count: 2 });
+      if (url.endsWith("/game_time_to_beats")) return Response.json([]);
+      return Response.json([igdbGame(1), igdbGame(2)]);
+    }) as typeof fetch;
+    const response = await handleTonight(
+      new Request("https://gamevening.test/tonight?mood=finish&time=120"),
+      { IGDB_CLIENT_ID: "id", IGDB_CLIENT_SECRET: "secret" },
+      { waitUntil: () => undefined },
+      fakeFetch,
+    );
+    assert.equal(response.status, 200);
+    const body = await response.json() as { pool: number; results: { id: number }[] };
+    assert.equal(body.pool, 2);
+    assert.equal(endpoints.filter((name) => name === "games").length, RECIPES.finish.queries.length);
+    assert.ok(body.results.every((game) => game.id > 10_000_000));
+    assert.ok(peak <= 3, "one recipe query at a time");
   });
 });
