@@ -9,6 +9,16 @@ const API_KEY =
   RAW_API_KEY && !/^your[_-]?/i.test(RAW_API_KEY.trim()) ? RAW_API_KEY.trim() : undefined;
 const BASE_URL = "https://www.googleapis.com/youtube/v3/search";
 
+interface YouTubeSearchItem {
+  id: { videoId: string };
+  snippet: {
+    title: string;
+    channelTitle: string;
+    publishedAt: string;
+    thumbnails: { high?: { url: string }; default?: { url: string } };
+  };
+}
+
 export interface YouTubeVideo {
   id: string;
   title: string;
@@ -51,7 +61,7 @@ export const searchYouTubeVideos = async (query: string, maxResults = 5, lang: s
       }
     });
 
-    return response.data.items.map((item: any) => ({
+    return response.data.items.map((item: YouTubeSearchItem) => ({
       id: item.id.videoId,
       title: item.snippet.title,
       thumbnail: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.default?.url,
