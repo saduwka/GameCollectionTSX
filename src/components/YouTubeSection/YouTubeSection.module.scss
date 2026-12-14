@@ -2,23 +2,21 @@
 @use "../../assets/styles/mixins" as *;
 
 .section {
-  margin-top: 30px;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 20px;
-  border-radius: 12px;
+  margin-top: 8px;
 }
 
 .title {
-  margin-top: 0;
-  margin-bottom: 20px;
-  font-size: 1.5rem;
-  color: #fff;
+  margin: 0 0 16px;
+  font-size: var(--fs-l);
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
 
   @include mobile {
     grid-template-columns: 1fr;
@@ -28,22 +26,26 @@
 .videoCard {
   text-decoration: none;
   color: inherit;
-  transition: transform 0.2s;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
+  background: var(--paper-2);
+  border-radius: var(--r-m);
   overflow: hidden;
-  border: 1px solid $border-color;
+  border: 1px solid var(--faint);
+  transition: border-color 0.15s;
 
   &:hover {
-    transform: translateY(-4px);
-    background: rgba(0, 0, 0, 0.4);
+    border-color: var(--faint-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 2px;
   }
 }
 
 .thumbnailWrapper {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: #000;
+  background: var(--paper-3);
 }
 
 .thumbnail {
@@ -57,10 +59,13 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 40px;
-  color: #fff;
-  opacity: 0.8;
-  text-shadow: 0 0 10px rgba(0,0,0,0.5);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hot);
+  color: var(--hot-ink);
 }
 
 .info {
@@ -68,10 +73,10 @@
 }
 
 .videoTitle {
-  margin: 0 0 8px 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  height: 2.8em;
+  margin: 0 0 6px;
+  font-size: var(--fs-m);
+  font-weight: 600;
+  line-height: 1.35;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -80,13 +85,11 @@
 
 .channelName {
   margin: 0;
-  font-size: 0.85rem;
-  color: $text-secondary;
+  font-size: var(--fs-s);
+  color: var(--dim);
 }
 
 .loader {
-  text-align: center;
-  padding: 40px;
-  color: $text-secondary;
-  font-style: italic;
+  padding: 24px 0;
+  color: var(--dim);
 }

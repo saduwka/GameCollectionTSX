@@ -1,12 +1,9 @@
-@use "../../assets/styles/tokens" as *;
-
 .ticket {
-  background: var(--ticket);
-  color: var(--ticket-ink);
-  border-radius: var(--r-m);
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1px solid var(--faint);
+  border-radius: var(--r-l);
   padding: 22px 24px 18px;
-  font-family: var(--mono);
-  @include perforated;
 }
 
 .compact {
@@ -21,21 +18,22 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--ticket-dim);
+  color: var(--mute);
   padding-bottom: 12px;
-  border-bottom: 1px dashed var(--ticket-rule);
+  border-bottom: 1px dashed var(--faint-2);
 }
 
 .title {
   margin: 16px 0 8px;
   font-family: var(--sans);
-  font-weight: 700;
+  font-weight: 800;
   font-size: clamp(24px, 4vw, 36px);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
 }
 
 .meta {
@@ -43,27 +41,27 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   font-size: var(--fs-s);
-  color: #444;
+  color: var(--dim);
 }
 
 .why {
   margin: 16px 0 0;
   padding-top: 12px;
-  border-top: 1px dashed var(--ticket-rule);
+  border-top: 1px dashed var(--faint-2);
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
-  color: #222;
+  color: var(--dim);
 }
 
 .whyLabel {
   display: block;
   margin-bottom: 6px;
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: #777;
+  color: var(--mute);
 }
 
 .foot {
@@ -73,21 +71,8 @@
   gap: 12px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed var(--ticket-rule);
-  font-size: 11px;
-  color: #666;
-}
-
-.barcode {
-  height: 28px;
-  flex: 1;
-  max-width: 180px;
-  margin-left: auto;
-  background: repeating-linear-gradient(
-    90deg,
-    #111 0 2px,
-    transparent 2px 4px,
-    #111 4px 5px,
-    transparent 5px 8px
-  );
+  border-top: 1px dashed var(--faint-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--mute);
 }

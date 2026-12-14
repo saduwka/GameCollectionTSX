@@ -6,15 +6,16 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   height: $header-height;
-  padding: 0 16px;
-  background: rgba(15, 17, 21, 0.92);
+  padding: 0 max(20px, calc((100% - #{$container-max-width}) / 2 + 20px));
+  background: rgba(13, 15, 19, 0.88);
   border-bottom: 1px solid $border-color;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(14px);
 
   @media (max-width: 640px) {
     gap: 8px;
+    height: 56px;
     padding: 0 12px;
   }
 }
@@ -22,12 +23,23 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   color: $text-main;
   font-weight: 700;
+  letter-spacing: -0.01em;
   text-decoration: none;
   flex-shrink: 0;
   white-space: nowrap;
+
+  &:hover {
+    color: $text-main;
+  }
+
+  @media (max-width: 640px) {
+    span {
+      display: none;
+    }
+  }
 }
 
 .logo {
@@ -45,17 +57,20 @@
 }
 
 .link {
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 14px;
   display: inline-flex;
   align-items: center;
-  border-radius: $radius-md;
+  border-radius: 999px;
   color: $text-secondary;
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 
-  &:hover,
+  &:hover {
+    color: $text-main;
+  }
+
   &.active {
     color: $text-main;
     background: $surface-2;
@@ -63,22 +78,48 @@
 }
 
 .search {
+  position: relative;
   flex: 1;
   display: flex;
+  align-items: center;
   min-width: 0;
+  max-width: 460px;
+  margin-left: auto;
+
+  @media (max-width: 640px) {
+    max-width: none;
+    margin-left: 0;
+  }
+}
+
+.searchIcon {
+  position: absolute;
+  left: 14px;
+  color: $text-muted;
+  pointer-events: none;
 }
 
 .searchInput {
   width: 100%;
   min-width: 0;
-  max-width: 100%;
   min-height: 40px;
-  padding: 0 12px;
-  border-radius: $radius-md;
+  padding: 0 14px 0 40px;
+  border-radius: 999px;
   border: 1px solid $border-color;
   background: $bg-card;
   color: $text-main;
   font: inherit;
+  font-size: 15px;
+
+  &:hover {
+    border-color: $border-strong;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba(200, 242, 90, 0.18);
+  }
 }
 
 .account {
@@ -93,6 +134,7 @@
   height: 36px;
   border-radius: 50%;
   object-fit: cover;
+  border: 1px solid $border-strong;
 }
 
 .tabs {
@@ -106,9 +148,11 @@
     right: 0;
     bottom: 0;
     z-index: 20;
-    height: $tabbar-height;
-    background: $bg-card;
+    min-height: $tabbar-height;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(20, 23, 29, 0.96);
     border-top: 1px solid $border-color;
+    backdrop-filter: blur(14px);
   }
 }
 
@@ -117,13 +161,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  color: $text-secondary;
+  gap: 3px;
+  min-height: 56px;
+  color: $text-muted;
   text-decoration: none;
   font-size: 0.75rem;
+  font-weight: 500;
+
+  &:hover {
+    color: $text-secondary;
+  }
 
   &.active {
-    color: $text-main;
+    color: $primary-color;
   }
 }
-

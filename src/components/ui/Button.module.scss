@@ -1,20 +1,25 @@
 .button {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 20px;
   border-radius: var(--r-s);
   border: 1px solid transparent;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--t-base), border-color var(--t-base), color var(--t-base), transform var(--t-fast);
 
   &:focus-visible {
     outline: 2px solid var(--hot);
     outline-offset: 2px;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
   }
 
   &:disabled {
@@ -24,26 +29,32 @@
 }
 
 .primary {
-  min-height: 56px;
+  min-height: 48px;
   background: var(--hot);
   color: var(--hot-ink);
 
   &:hover:not(:disabled) {
-    filter: brightness(1.05);
+    background: #d9fb7c;
     color: var(--hot-ink);
   }
 }
 
 .secondary,
 .ghost {
-  background: transparent;
-  color: var(--dim);
+  background: var(--paper-3);
+  color: var(--ink);
   border-color: var(--faint);
 
   &:hover:not(:disabled) {
     color: var(--ink);
-    border-color: var(--dim);
+    border-color: var(--faint-2);
+    background: #242933;
   }
+}
+
+.ghost {
+  background: transparent;
+  color: var(--dim);
 }
 
 .danger {

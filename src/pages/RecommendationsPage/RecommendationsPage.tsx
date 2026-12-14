@@ -19,6 +19,7 @@ import styles from "./RecommendationsPage.module.scss";
 import { gamePath } from "../../seo/canonicalUrl";
 import type { Game } from "../../types/game";
 import { toast } from "react-hot-toast";
+import { X } from "lucide-react";
 
 const RecommendationsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -163,7 +164,7 @@ const RecommendationsPage: React.FC = () => {
                 onClick={(event) => handleNotInterested(event, game)}
                 aria-label={`${t("match.dislike")} ${game.name}`}
               >
-                ✕
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
           ))}

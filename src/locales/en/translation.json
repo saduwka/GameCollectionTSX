@@ -606,7 +606,21 @@
       "removed_from_collection": "Removed from collection",
       "remove_failed": "Failed to remove game."
     },
-    "meta_title": "{{name}} — overview, platforms, similar games"
+    "meta_title": "{{name}} — overview, platforms, similar games",
+    "status_menu": "Choose status",
+    "tabs": {
+      "label": "Game sections",
+      "overview": "Overview",
+      "gallery": "Gallery",
+      "buy": "Where to buy",
+      "similar": "Similar"
+    },
+    "viewer": {
+      "close": "Close",
+      "prev_image": "Previous image",
+      "next_image": "Next image",
+      "image_alt": "Screenshot {{n}} of {{total}}"
+    }
   },
   "locale_banner": {
     "text": "This page is also available in Russian.",

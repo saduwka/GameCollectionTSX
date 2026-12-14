@@ -27,6 +27,33 @@ body {
   background: $bg-dark;
 }
 
+::selection {
+  background: rgba(200, 242, 90, 0.3);
+  color: $text-main;
+}
+
+html {
+  scrollbar-color: $border-strong transparent;
+  scrollbar-width: thin;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+input,
+textarea {
+  caret-color: $primary-color;
+}
+
+::placeholder {
+  color: $text-muted;
+  opacity: 1;
+}
+
 a {
   font-weight: 500;
   color: $primary-color;
@@ -42,11 +69,11 @@ button {
   font-family: inherit;
   cursor: pointer;
   border: none;
-  border-radius: 8px;
+  border-radius: $radius-md;
   background: $surface-2;
   color: $text-main;
-  transition: all 0.2s ease;
-  
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+
   &:disabled {
     cursor: not-allowed;
     opacity: 0.5;
@@ -71,7 +98,7 @@ button {
   transform: translateX(-50%);
   background: $primary-color;
   color: $accent-text;
-  padding: 8px 16px;
+  padding: 12px 20px;
   z-index: 9999;
   text-decoration: none;
   border-radius: 0 0 8px 8px;
