@@ -330,6 +330,8 @@ export const ensurePublicProfile = async () => {
   if (!user) return;
 
   await migrateOwnedNotes();
+  // Runs in the background: it makes one catalog request per old entry.
+  void import("./migrateLegacyShelf").then((module) => module.migrateLegacyShelf()).catch(() => undefined);
 
   const profileRef = doc(db, PUBLIC_PROFILES, user.uid);
   const existing = await getDoc(profileRef);
