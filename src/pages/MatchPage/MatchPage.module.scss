@@ -185,8 +185,26 @@
 .footerRow {
   display: flex;
   justify-content: center;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 12px;
+  margin-top: 20px;
+
+  .primaryBtn {
+    margin-bottom: 0;
+    justify-content: center;
+  }
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: stretch;
+
+    .primaryBtn,
+    .ghostBtn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
 }
 
 .linkBtn {
@@ -260,10 +278,10 @@
 .matchDescription {
   font-size: var(--fs-s);
   color: var(--dim);
-  text-align: center;
-  margin: 0 auto 24px;
+  text-align: left;
+  margin: 0 0 24px;
   line-height: 1.5;
-  max-width: 400px;
+  max-width: 480px;
 }
 
 .emptyBox h2 {
