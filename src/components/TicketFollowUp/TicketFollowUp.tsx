@@ -31,17 +31,17 @@ const TicketFollowUp = () => {
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
 
-  if (!ticket || !visible) return null;
-
-  const gameName = ticket.name ?? String(ticket.gameId);
-
   // Track impression once on first render
   // (We use an effect-free approach: track is a no-op when gtag isn't present)
   const [tracked] = useState(() => {
-    track("ticket_followup_shown", { game_id: ticket.gameId });
+    if (ticket) track("ticket_followup_shown", { game_id: ticket.gameId });
     return true;
   });
   void tracked; // suppress unused-variable warning
+
+  if (!ticket || !visible) return null;
+
+  const gameName = ticket.name ?? String(ticket.gameId);
 
   const handleDismiss = () => {
     dismissTicket(ticket.gameId);
