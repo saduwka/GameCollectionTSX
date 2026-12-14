@@ -6,16 +6,20 @@
 
 .page h1 {
   margin-bottom: 20px;
-  font-size: 2rem;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  line-height: 1.1;
 }
 
 .page p {
   margin-bottom: 16px;
+  max-width: 68ch;
   line-height: 1.6;
-  color: #ddd;
+  color: var(--dim);
 }
 
 .page h2 {
-  margin: 28px 0 8px;
-  font-size: 1.2rem;
+  margin: 32px 0 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
 }

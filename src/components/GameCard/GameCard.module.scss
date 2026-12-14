@@ -6,50 +6,138 @@
   min-width: 0;
   color: inherit;
   text-decoration: none;
+  border-radius: var(--r-m);
+
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 3px;
+  }
 }
 
 .gameCard {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   width: 100%;
-  height: 100%;
-  background: var(--paper-3);
-  border: 1px solid var(--faint);
+  text-align: left;
+}
+
+.poster {
+  position: relative;
+  aspect-ratio: 3 / 4;
   border-radius: var(--r-m);
   overflow: hidden;
-  text-align: left;
-  box-shadow: none;
-
-  &:hover {
-    border-color: var(--faint-2);
-  }
+  background: var(--paper-3);
+  border: 1px solid var(--faint);
+  transition: border-color var(--t-base);
 }
 
 .cover {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   object-fit: cover;
   display: block;
-  background: var(--paper-2);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gameCard:hover .poster,
+.gameCard:focus-within .poster {
+  border-color: var(--faint-2);
+}
+
+.gameCard:hover .cover {
+  transform: scale(1.04);
+}
+
+.score {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(13, 15, 19, 0.82);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.scoreHigh {
+  color: var(--hot);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.quickAdd {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--hot);
+  color: var(--hot-ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--t-base), transform var(--t-base);
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.gameCard:hover .quickAdd,
+.gameCard:focus-within .quickAdd {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .quickAdd {
+    opacity: 1;
+    transform: none;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px 12px;
+  gap: 2px;
 }
 
 .name {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
-  line-height: 1.3;
-  min-height: 2.6em;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  min-height: 2.5em;
   color: var(--ink);
+  text-wrap: balance;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -59,24 +147,41 @@
 .meta {
   margin: 0;
   color: var(--dim);
-  font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
-  min-height: 1.3em;
+  font-variant-numeric: tabular-nums;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.ratingSlot {
-  min-height: 1.2em;
 }
 
 .menuButton {
   position: absolute;
   top: 8px;
   right: 8px;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity var(--t-base);
+
+  button {
+    width: 40px;
+    height: 40px;
+    background: rgba(13, 15, 19, 0.82);
+    backdrop-filter: blur(6px);
+    border-color: transparent;
+  }
+}
+
+.gameCard:hover .menuButton,
+.gameCard:focus-within .menuButton {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .menuButton {
+    opacity: 1;
+  }
 }
 
 .menu {
@@ -94,7 +199,7 @@
 }
 
 .menu button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 10px;
   border: 0;
   border-radius: $radius-sm;
@@ -102,30 +207,15 @@
   color: var(--ink);
   text-align: left;
   font: inherit;
+  cursor: pointer;
 
   &:hover {
     background: var(--paper-3);
   }
-}
 
-.row {
-  flex-direction: row;
-  align-items: center;
-  height: auto;
-
-  .cover {
-    width: 160px;
-    flex-shrink: 0;
-  }
-
-  .name,
-  .meta {
-    -webkit-line-clamp: 1;
-    min-height: 0;
-  }
-
-  .ratingSlot {
-    min-height: 0;
+  &:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: -2px;
   }
 }
 
@@ -133,4 +223,52 @@
   position: absolute;
   left: 8px;
   top: 8px;
+  z-index: 1;
+}
+
+.row {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+
+  .poster {
+    width: 84px;
+    flex-shrink: 0;
+  }
+
+  .name {
+    min-height: 0;
+  }
+
+  .quickAdd,
+  .score {
+    display: none;
+  }
+
+  .menuButton {
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 1;
+  }
+
+  .menu {
+    top: calc(50% + 26px);
+  }
+}
+
+.skeletonPoster {
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover,
+  .quickAdd {
+    transition: none;
+  }
+
+  .gameCard:hover .cover {
+    transform: none;
+  }
 }

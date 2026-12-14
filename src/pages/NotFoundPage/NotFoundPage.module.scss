@@ -7,9 +7,10 @@
 .notFoundContent {
   width: min(100%, 440px);
   padding: 20px;
-  background: var(--ticket);
-  color: var(--ticket-ink);
-  border-radius: 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--faint);
+  color: var(--ink);
+  border-radius: var(--r-l);
 }
 
 .kicker {
@@ -18,7 +19,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ticket-dim);
+  color: var(--mute);
 }
 
 .notFoundTitle {
@@ -26,14 +27,15 @@
   font-family: var(--sans);
   font-size: 2rem;
   line-height: 1.15;
-  font-weight: 700;
-  color: var(--ticket-ink);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 .notFoundMessage {
   margin: 0 0 20px;
   line-height: 1.5;
-  color: var(--ticket-ink);
+  color: var(--dim);
 }
 
 .notFoundActions {
@@ -48,7 +50,7 @@
   justify-content: center;
   min-height: 48px;
   padding: 0 18px;
-  border-radius: 12px;
+  border-radius: var(--r-s);
   font-weight: 700;
   text-decoration: none;
 }
@@ -60,6 +62,6 @@
 
 .secondary {
   background: transparent;
-  color: var(--ticket-ink);
-  border: 1px solid var(--ticket-rule);
+  color: var(--ink);
+  border: 1px solid var(--faint-2);
 }

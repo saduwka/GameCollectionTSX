@@ -5,8 +5,8 @@ const PlatformCardSkeleton: React.FC = () => {
   return (
     <div
       style={{
-        background: "#2a2a2a",
-        borderRadius: "12px",
+        background: "var(--paper-2)",
+        borderRadius: "var(--r-m)",
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
@@ -15,7 +15,7 @@ const PlatformCardSkeleton: React.FC = () => {
       }}
       aria-busy="true"
     >
-      <Skeleton width="100%" height="140px" borderRadius="0" />
+      <Skeleton width="100%" height="130px" borderRadius="0" />
       <div style={{ padding: "0 12px", display: "flex", flexDirection: "column", gap: "8px" }}>
         <Skeleton width="70%" height="1.1rem" />
         <Skeleton width="40%" height="0.85rem" />

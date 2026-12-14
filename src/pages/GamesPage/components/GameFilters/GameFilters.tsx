@@ -1,16 +1,13 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useRef } from "react";
+import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { localizedGenre } from "../../../../seo/labels";
-import { gamePath } from "../../../../seo/canonicalUrl";
-import { fetchRandomGame } from "../../../../services/games/fetchGames";
-import { getUserDevices } from "../../../../services/collection/collectionService";
 import Opt from "../../../../components/ui/Opt";
+import { metacriticOptions, playtimeOptions } from "./filterOptions";
+import { useMediaQuery } from "./useMediaQuery";
 import styles from "./GameFilters.module.scss";
 
 interface GameFiltersProps {
-  filter: string;
-  setFilter: (filter: string) => void;
   selectedYear: string;
   setSelectedYear: (year: string) => void;
   selectedYearTo: string;
@@ -26,12 +23,13 @@ interface GameFiltersProps {
   genres: { id: string; name: string; slug?: string }[];
   platforms: { id: string | number; name: string }[];
   totalCount?: number;
-  activeFilterCount: number;
+  open: boolean;
+  onClose: () => void;
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const GameFilters: React.FC<GameFiltersProps> = ({
-  filter,
-  setFilter,
   selectedYear,
   setSelectedYear,
   selectedYearTo,
@@ -47,221 +45,83 @@ const GameFilters: React.FC<GameFiltersProps> = ({
   genres,
   platforms,
   totalCount,
-  activeFilterCount,
+  open,
+  onClose,
 }) => {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const [isRolling, setIsRolling] = useState(false);
-  const [narrow] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches);
-  const [isCollapsed, setIsCollapsed] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches);
+  const isSheet = useMediaQuery("(max-width: 900px)");
+  const sheetOpen = isSheet && open;
+  const panelRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
 
-  const years = Array.from(
-    { length: new Date().getFullYear() - 1979 },
-    (_, i) => (1980 + i).toString()
-  ).reverse();
-
-  const PLAYTIME_OPTIONS = [
-    { label: t('catalog.filters.any_length'), value: "" },
-    { label: t('catalog.filters.short'), value: "0,10" },
-    { label: t('catalog.filters.medium'), value: "10,30" },
-    { label: t('catalog.filters.long'), value: "30,100" },
-    { label: t('catalog.filters.epic'), value: "100,500" },
-  ];
-
-  const METACRITIC_OPTIONS = [
-    { label: t('catalog.filters.any_metacritic'), value: "" },
-    { label: "60+", value: "60" },
-    { label: "70+", value: "70" },
-    { label: t('catalog.filters.score_high'), value: "80" },
-    { label: t('catalog.filters.score_top'), value: "90" },
-  ];
-
-  const SORT_OPTIONS: { value: string; label: string }[] = [
-    { value: "popular", label: t('catalog.filters.sort_popular') },
-    { value: "rating", label: t('catalog.filters.sort_rating') },
-    { value: "metacritic", label: t('catalog.filters.sort_metacritic') },
-    { value: "released", label: t('catalog.filters.sort_released') },
-    { value: "new", label: t('catalog.filters.sort_new') },
-    { value: "name", label: t('catalog.filters.sort_name') },
-  ];
-
-  const formatNumber = (n?: number): string => {
-    if (n === undefined) return "";
-    return n.toLocaleString(i18n.language.startsWith('ru') ? "ru-RU" : "en-US");
-  };
+  const years = Array.from({ length: new Date().getFullYear() - 1979 }, (_, i) => (1980 + i).toString()).reverse();
 
   const handleGenreToggle = (genreId: string) => {
-    const currentGenres = selectedGenreId ? selectedGenreId.split(",") : [];
-    const index = currentGenres.indexOf(genreId);
-    if (index > -1) currentGenres.splice(index, 1);
-    else currentGenres.push(genreId);
-    setSelectedGenreId(currentGenres.join(","));
+    const current = selectedGenreId ? selectedGenreId.split(",") : [];
+    const index = current.indexOf(genreId);
+    if (index > -1) current.splice(index, 1);
+    else current.push(genreId);
+    setSelectedGenreId(current.join(","));
   };
 
-  const handleSurpriseMe = async () => {
-    setIsRolling(true);
-    setTimeout(async () => {
-      let platform = selectedPlatformId;
-      if (!platform) {
-        try {
-          const userDevices = await getUserDevices();
-          if (userDevices.length > 0) platform = userDevices.join(",");
-        } catch (err) {
-          console.error("Error fetching user devices for surprise:", err);
-        }
-      }
-      const game = await fetchRandomGame({
-        year: selectedYear,
-        genre: selectedGenreId,
-        platform: platform,
-      });
-      setIsRolling(false);
-      if (game) navigate(gamePath(game.id));
-      else alert(t('catalog.filters.no_games_found'));
-    }, 1500);
+  // Focus handling and scroll lock only while the mobile sheet is open.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    returnFocus.current = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      returnFocus.current?.focus();
+    };
+  }, [sheetOpen]);
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (!sheetOpen) return;
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab" || !panelRef.current) return;
+    const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   };
 
   return (
-    <div className={styles.filters}>
-      {narrow && (
-        <div className={styles.compactBar}>
-          <label className={styles.compactSort}>
-            <span>{t("catalog.filters.sort_label")}</span>
-            <select className={styles.selectFilter} value={filter} onChange={(event) => setFilter(event.target.value)}>
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className={styles.collapseButton} onClick={() => setIsCollapsed((open) => !open)} aria-expanded={!isCollapsed}>
-            {t("catalog.filters.filters_count", { count: activeFilterCount })}
-          </button>
-          <button type="button" className={styles.surpriseButton} onClick={handleSurpriseMe} disabled={isRolling}>
-            {isRolling ? t("recommendations.refreshing") : t("catalog.filters.surprise_me")}
-          </button>
-        </div>
-      )}
-      <div className={`${styles.topRow} ${narrow ? styles.desktopOnly : ""}`}>
-        <div className={styles.sortGroup}>
-          <span className={styles.sortLabel}>{t('catalog.filters.sort_label')}</span>
-          <div className={styles.opts}>
-            {SORT_OPTIONS.map((opt) => (
-              <Opt key={opt.value} pressed={filter === opt.value} onClick={() => setFilter(opt.value)}>
-                {opt.label}
-              </Opt>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.metaRow}>
-          {totalCount !== undefined && (
-            <span className={styles.countBadge} aria-live="polite">
-              {t('catalog.filters.results_label')}: <strong>{formatNumber(totalCount)}</strong>
-            </span>
-          )}
-          {activeFilterCount > 0 && (
-            <span className={styles.activeBadge}>
-              {t('catalog.filters.active_filters')}: {activeFilterCount}
-            </span>
-          )}
-          <button
-            type="button"
-            className={styles.collapseButton}
-            onClick={() => setIsCollapsed((v) => !v)}
-            aria-expanded={!isCollapsed}
-            aria-controls="filters-body"
-          >
-            {isCollapsed ? t('catalog.filters.show_filters') : t('catalog.filters.hide_filters')}
-          </button>
-          <button
-            type="button"
-            className={`${styles.surpriseButton} ${isRolling ? styles.rolling : ""}`}
-            onClick={handleSurpriseMe}
-            disabled={isRolling}
-          >
-            {isRolling ? t('recommendations.refreshing') : t('catalog.filters.surprise_me')}
-          </button>
-        </div>
-      </div>
-
-      <div
+    <>
+      {sheetOpen && <div className={styles.backdrop} onClick={onClose} aria-hidden="true" />}
+      <aside
+        ref={panelRef}
         id="filters-body"
-        className={`${styles.body} ${isCollapsed ? styles.bodyHidden : ""} ${narrow && !isCollapsed ? styles.sheet : ""}`}
+        className={`${styles.panel} ${sheetOpen ? styles.sheet : ""}`}
+        hidden={isSheet && !open}
+        role={sheetOpen ? "dialog" : undefined}
+        aria-modal={sheetOpen ? true : undefined}
+        aria-label={t("catalog.filters.filters_title")}
+        onKeyDown={handleKeyDown}
       >
-        <div className={styles.selectGroup}>
-          <div className={styles.yearRow}>
-        <div className={styles.filterItem}>
-            <label htmlFor="year-from">{t('compare.year_from')}</label>
-            <select
-              id="year-from"
-              className={styles.selectFilter}
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
-            >
-              <option value="">{t('catalog.filters.any')}</option>
-              {years.map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className={styles.filterItem}>
-            <label htmlFor="year-to">{t('compare.year_to')}</label>
-            <select
-              id="year-to"
-              className={styles.selectFilter}
-              value={selectedYearTo}
-              onChange={(e) => setSelectedYearTo(e.target.value)}
-            >
-              <option value="">{t('catalog.filters.any')}</option>
-              {years.map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
+        <div className={styles.sheetHead}>
+          <span className={styles.sheetTitle}>{t("catalog.filters.filters_title")}</span>
+          <button ref={closeRef} type="button" className={styles.closeButton} onClick={onClose} aria-label={t("catalog.filters.close")}>
+            <X size={20} aria-hidden="true" />
+          </button>
         </div>
 
-          <div className={styles.filterItem}>
-            <label htmlFor="platform-select">{t('common.platforms')}</label>
-            <select
-              id="platform-select"
-              className={styles.selectFilter}
-              value={selectedPlatformId}
-              onChange={(e) => setSelectedPlatformId(e.target.value)}
-            >
-              <option value="">{t('home.see_all')} {t('common.platforms')}</option>
-              {platforms.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className={styles.filterItem}>
-            <span className={styles.rowLabel}>{t('catalog.filters.playtime')}</span>
-            <div className={styles.opts}>
-              {PLAYTIME_OPTIONS.map((opt) => (
-                <Opt key={opt.value || "any"} pressed={selectedPlaytime === opt.value} onClick={() => setSelectedPlaytime(opt.value)}>
-                  {opt.label}
-                </Opt>
-              ))}
-            </div>
-          </div>
-
-          <div className={styles.filterItem}>
-            <span className={styles.rowLabel}>{t("ui.metacritic")}</span>
-            <div className={styles.opts}>
-              {METACRITIC_OPTIONS.map((opt) => (
-                <Opt key={opt.value || "any"} pressed={selectedMetacritic === opt.value} onClick={() => setSelectedMetacritic(opt.value)}>
-                  {opt.label}
-                </Opt>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.genreSection}>
-          <label className={styles.genreLabel}>{t('compare.genres_label')}</label>
-          <div className={styles.genreChips}>
+        <fieldset className={styles.group}>
+          <legend>{t("compare.genres_label")}</legend>
+          <div className={styles.opts}>
             {genres.map((genre) => {
               const isActive = selectedGenreId
                 .split(",")
@@ -273,14 +133,67 @@ const GameFilters: React.FC<GameFiltersProps> = ({
               );
             })}
           </div>
+        </fieldset>
+
+        <fieldset className={styles.group}>
+          <legend>{t("catalog.filters.playtime")}</legend>
+          <div className={styles.opts}>
+            {playtimeOptions(t).map((opt) => (
+              <Opt key={opt.value || "any"} pressed={selectedPlaytime === opt.value} onClick={() => setSelectedPlaytime(opt.value)}>
+                {opt.label}
+              </Opt>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className={styles.group}>
+          <legend>{t("ui.metacritic")}</legend>
+          <div className={styles.opts}>
+            {metacriticOptions(t).map((opt) => (
+              <Opt key={opt.value || "any"} pressed={selectedMetacritic === opt.value} onClick={() => setSelectedMetacritic(opt.value)}>
+                {opt.label}
+              </Opt>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className={styles.selects}>
+          <div className={styles.field}>
+            <label htmlFor="platform-select">{t("common.platforms")}</label>
+            <select id="platform-select" className={styles.select} value={selectedPlatformId} onChange={(e) => setSelectedPlatformId(e.target.value)}>
+              <option value="">{t("home.see_all")} {t("common.platforms")}</option>
+              {platforms.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.yearRow}>
+            <div className={styles.field}>
+              <label htmlFor="year-from">{t("compare.year_from")}</label>
+              <select id="year-from" className={styles.select} value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)}>
+                <option value="">{t("catalog.filters.any")}</option>
+                {years.map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="year-to">{t("compare.year_to")}</label>
+              <select id="year-to" className={styles.select} value={selectedYearTo} onChange={(e) => setSelectedYearTo(e.target.value)}>
+                <option value="">{t("catalog.filters.any")}</option>
+                {years.map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
-        {narrow && !isCollapsed && (
-          <button type="button" className={styles.showGames} onClick={() => setIsCollapsed(true)}>
-            {t("catalog.filters.show_games", { count: totalCount ?? 0 })}
-          </button>
-        )}
-      </div>
-    </div>
+
+        <button type="button" className={styles.showGames} onClick={onClose}>
+          {t("catalog.filters.show_games", { count: totalCount ?? 0 })}
+        </button>
+      </aside>
+    </>
   );
 };
 

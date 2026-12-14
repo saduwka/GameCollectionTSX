@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Check, Copy, RefreshCw } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import PageMeta from "../../components/PageMeta/PageMeta";
@@ -177,7 +178,6 @@ const HomePage = () => {
   const minute = now.getMinutes();
   const clock = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
   const late = hour < 6;
-  const progress = late ? 1 : hour < 18 ? 0 : (hour * 60 + minute - 18 * 60) / (6 * 60);
   const leftMinutes = Math.max(0, 24 * 60 - (hour * 60 + minute));
   const clockNote = late ? t("landing.late") : hour < 18 ? t("landing.before") : t("landing.evening");
 
@@ -255,46 +255,139 @@ const HomePage = () => {
   const months = monthsOnShelf(shelfGame?.addedAt);
   const more = composed.games.slice(index + 1, index + 6);
 
+  const platformLabel = openPlatforms ? t("landing.platform") : t(`landing.plat_${plat}`);
+
   return (
     <div className={styles.page} data-seo-ready="true">
       <PageMeta title={t("landing.title")} description={t("landing.meta")} exactTitle />
       <JsonLd data={websiteJsonLd()} />
-      <div className={styles.evening}>
-        <span className={styles.clock}>{clock}</span>
-        <div className={styles.line} aria-hidden="true">
-          <i className={styles.fill} style={{ width: `${Math.round(progress * 100)}%` }} />
-          <i className={styles.now} style={{ left: `${Math.round(progress * 100)}%` }} />
-        </div>
-        <div className={styles.labels}>
-          <span>18:00</span>
-          <span>{clockNote}</span>
-          <span>00:00</span>
-        </div>
-        {hour >= 18 && !late ? (
-          <p className={styles.left}>{t("landing.left", { hours: Math.floor(leftMinutes / 60), minutes: leftMinutes % 60 })}</p>
-        ) : null}
-      </div>
 
-      <div className={styles.head}>
-        <h1 className={styles.title}>
-          <span className={styles.q}>{t("landing.question")}</span>
-          {ticket ? <span className={styles.a}>{/[.!?…]$/.test(ticket.name) ? ticket.name : `${ticket.name}.`}</span> : null}
-        </h1>
-      </div>
+      <section className={styles.hero}>
+        <p className={styles.nowline}>
+          <i className={styles.dot} aria-hidden="true" />
+          <span className={styles.clock}>{clock}</span>
+          <span>
+            {hour >= 18 && !late
+              ? t("landing.left", { hours: Math.floor(leftMinutes / 60), minutes: leftMinutes % 60 })
+              : clockNote}
+          </span>
+        </p>
+        <h1 className={styles.title}>{t("landing.question")}</h1>
+      </section>
 
       <TicketFollowUp />
 
-      <div className={styles.row}>
-        <span className={styles.key}>{t("landing.phrase")}</span>
-        <div>
-          <form
-            className={styles.phrase}
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submitPhrase();
-            }}
-          >
+      <section className={styles.picker}>
+        <div className={styles.group} role="group" aria-labelledby="pick-time">
+          <span className={styles.key} id="pick-time">
+            {t("landing.time")}
+          </span>
+          <div className={styles.opts}>
+            {TIMES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={styles.opt}
+                aria-pressed={time === value}
+                onClick={() => {
+                  setTime(value);
+                  track("ticket_time_select", { value });
+                }}
+              >
+                {t(`landing.time_${value}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.group} role="group" aria-labelledby="pick-plat">
+          <span className={styles.key} id="pick-plat">
+            {t("landing.platform")}
+          </span>
+          <div className={styles.opts}>
+            {PLATS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={styles.opt}
+                aria-pressed={!openPlatforms && plat === value}
+                onClick={() => {
+                  setOpenPlatforms(false);
+                  setPlat(value);
+                  setOtherModel(false);
+                  const next = FAMILY_MODELS[value]?.[0]?.id ?? (value === "deck" ? null : PLATFORMS[value][0]);
+                  setModelId(next);
+                  if (next) {
+                    track("ticket_platform_select", { platform_id: next });
+                    void save([{ id: next, name: t(`landing.plat_${value}`) }]);
+                  }
+                }}
+              >
+                {t(`landing.plat_${value}`)}
+              </button>
+            ))}
+          </div>
+          {models.length > 1 && (
+            <div className={styles.opts} role="group" aria-label={t("landing.model")}>
+              {models.map((model) => (
+                <button
+                  key={model.id}
+                  type="button"
+                  className={styles.opt}
+                  aria-pressed={!otherModel && concreteId === model.id}
+                  onClick={() => {
+                    setOtherModel(false);
+                    setModelId(model.id);
+                    track("ticket_platform_select", { platform_id: model.id });
+                    void save([{ id: model.id, name: t(`landing.model_${model.key}`) }]);
+                  }}
+                >
+                  {t(`landing.model_${model.key}`)}
+                </button>
+              ))}
+              <button type="button" className={styles.opt} aria-pressed={otherModel} onClick={() => setOtherModel(true)}>
+                {t("landing.model_other")}
+              </button>
+            </div>
+          )}
+          {plat === "deck" && <p className={styles.note}>{t("landing.deck_check")}</p>}
+        </div>
+
+        <div className={styles.group} role="group" aria-labelledby="pick-mood">
+          <span className={styles.key} id="pick-mood">
+            {t("landing.mood")}
+          </span>
+          <div className={styles.opts}>
+            {MOODS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={styles.opt}
+                aria-pressed={mood === value}
+                onClick={() => {
+                  setMood(value);
+                  track("ticket_mood_select", { value });
+                }}
+              >
+                {t(`landing.mood_${value}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <form
+          className={styles.phrase}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submitPhrase();
+          }}
+        >
+          <label className={styles.key} htmlFor="pick-phrase">
+            {t("landing.phrase")}
+          </label>
+          <div className={styles.phraseRow}>
             <input
+              id="pick-phrase"
               className={styles.phraseInput}
               value={phrase}
               onChange={(event) => {
@@ -304,127 +397,34 @@ const HomePage = () => {
               placeholder={t("landing.phrase_placeholder")}
               maxLength={280}
               disabled={phrasePending}
-              aria-label={t("landing.phrase")}
             />
-            <button type="submit" className={styles.opt} disabled={phrasePending || !phrase.trim()}>
+            <button type="submit" className={styles.phraseGo} disabled={phrasePending || !phrase.trim()}>
               {phrasePending ? t("landing.phrase_pending") : t("landing.phrase_submit")}
             </button>
-          </form>
-          {phraseError ? <p className={styles.phraseError}>{t("landing.phrase_error")}</p> : null}
-        </div>
-      </div>
-
-      <div className={styles.row}>
-        <span className={styles.key}>{t("landing.time")}</span>
-        <div className={styles.opts}>
-          {TIMES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={styles.opt}
-              aria-pressed={time === value}
-              onClick={() => {
-                setTime(value);
-                track("ticket_time_select", { value });
-              }}
-            >
-              {t(`landing.time_${value}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className={styles.row}>
-        <span className={styles.key}>{t("landing.platform")}</span>
-        <div className={styles.opts}>
-          {PLATS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={styles.opt}
-              aria-pressed={!openPlatforms && plat === value}
-              onClick={() => {
-                setOpenPlatforms(false);
-                setPlat(value);
-                setOtherModel(false);
-                const next = FAMILY_MODELS[value]?.[0]?.id ?? (value === "deck" ? null : PLATFORMS[value][0]);
-                setModelId(next);
-                if (next) {
-                  track("ticket_platform_select", { platform_id: next });
-                  void save([{ id: next, name: t(`landing.plat_${value}`) }]);
-                }
-              }}
-            >
-              {t(`landing.plat_${value}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-      {models.length > 1 && (
-        <div className={styles.row}>
-          <span className={styles.key}>{t("landing.model")}</span>
-          <div className={styles.opts}>
-            {models.map((model) => (
-              <button
-                key={model.id}
-                type="button"
-                className={styles.opt}
-                aria-pressed={!otherModel && concreteId === model.id}
-                onClick={() => {
-                  setOtherModel(false);
-                  setModelId(model.id);
-                  track("ticket_platform_select", { platform_id: model.id });
-                  void save([{ id: model.id, name: t(`landing.model_${model.key}`) }]);
-                }}
-              >
-                {t(`landing.model_${model.key}`)}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={styles.opt}
-              aria-pressed={otherModel}
-              onClick={() => setOtherModel(true)}
-            >
-              {t("landing.model_other")}
-            </button>
           </div>
-        </div>
-      )}
-      {plat === "deck" && <p className={styles.rules}>{t("landing.deck_check")}</p>}
-      {(collection.length > 0 || getAllSwipes().some((swipe) => swipe.action === "like")) && (
-        <p className={styles.rules}>
-          <Link to={mePath()}>{t("landing.more_for_you")}</Link>
-        </p>
-      )}
-      <div className={styles.row}>
-        <span className={styles.key}>{t("landing.mood")}</span>
-        <div className={styles.opts}>
-          {MOODS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={styles.opt}
-              aria-pressed={mood === value}
-              onClick={() => {
-                setMood(value);
-                track("ticket_mood_select", { value });
-              }}
-            >
-              {t(`landing.mood_${value}`)}
-            </button>
-          ))}
-        </div>
-      </div>
+          {phraseError ? <p className={styles.phraseError}>{t("landing.phrase_error")}</p> : null}
+        </form>
+        {(collection.length > 0 || getAllSwipes().some((swipe) => swipe.action === "like")) && (
+          <p className={styles.note}>
+            <Link to={mePath()}>{t("landing.more_for_you")}</Link>
+          </p>
+        )}
+      </section>
 
       {tonight.isError ? (
         <ErrorState onRetry={() => tonight.refetch()} />
       ) : tonight.isLoading ? (
         <BoardingPass />
       ) : !ticket ? (
-        <p className={styles.rules}>{t("landing.empty_why")}</p>
+        <p className={styles.empty}>{t("landing.empty_why")}</p>
       ) : (
-        <div className={styles.wrap}>
-          <article className={styles.ticket}>
+        <article className={styles.ticket}>
+          <div className={styles.art}>
+            {ticket.background_image ? (
+              <img src={ticket.background_image} alt="" width={640} height={480} decoding="async" />
+            ) : null}
+          </div>
+          <div className={styles.body}>
             <header className={styles.headRow}>
               <span>{t("landing.ticket")}</span>
               <span>
@@ -436,91 +436,106 @@ const HomePage = () => {
               </span>
             </header>
             <h2 className={styles.game}>{ticket.name}</h2>
-            <p className={styles.meta}>
-              <span>{lengthLabel(ticket)}</span>
-              <span>{openPlatforms ? t("landing.platform") : t(`landing.plat_${plat}`)}</span>
-              <span>{t(`landing.mood_${mood}`)}</span>
-            </p>
+            <ul className={styles.chips}>
+              <li>{lengthLabel(ticket)}</li>
+              <li>{platformLabel}</li>
+              <li>{t(`landing.mood_${mood}`)}</li>
+              <li className={styles.score}>{t("landing.rawg", { value: ticket.rating ? ticket.rating.toFixed(1) : "—" })}</li>
+            </ul>
             <p className={styles.why}>
               <span className={styles.whyLabel}>{t("landing.why")}</span>
-              {lines[0]}
-              {lines[1] ? <> {lines[1]}</> : null}
+              {lines.map((line) => (
+                <span key={line} className={styles.whyLine}>
+                  {line}
+                </span>
+              ))}
             </p>
-            <footer className={styles.foot}>
-              <span>{t("landing.rawg", { value: ticket.rating ? ticket.rating.toFixed(1) : "—" })}</span>
-              <span className={styles.barcode} aria-hidden="true" />
-            </footer>
-          </article>
-          <div className={styles.side}>
-            <Link
-              className={styles.go}
-              to={gamePath(ticket.id)}
-              onClick={() => {
-                track("game_open", { game_id: ticket.id, from: "ticket" });
-                track("ticket_accept", { game_id: ticket.id, mood, time });
-                savePendingTicket({
-                  gameId: ticket.id,
-                  name: ticket.name,
-                  mood,
-                  minutes: time,
-                  issuedAt: new Date().toISOString(),
-                  cover: ticket.background_image || undefined,
-                  genres: ticket.genres?.length ? ticket.genres.slice(0, 8) : undefined,
-                  platformId: concreteId ?? undefined,
-                  platformName: openPlatforms ? undefined : t(`landing.plat_${plat}`),
-                });
-              }}
-            >
-              {t("landing.take")}
-              <span>{t("landing.open")}</span>
-            </Link>
-            {exhausted ? (
-              <button type="button" className={styles.alt} onClick={widen}>
-                {t("tonight.widen")}
+            <div className={styles.actions}>
+              <Link
+                className={styles.go}
+                to={gamePath(ticket.id)}
+                onClick={() => {
+                  track("game_open", { game_id: ticket.id, from: "ticket" });
+                  track("ticket_accept", { game_id: ticket.id, mood, time });
+                  savePendingTicket({
+                    gameId: ticket.id,
+                    name: ticket.name,
+                    mood,
+                    minutes: time,
+                    issuedAt: new Date().toISOString(),
+                    cover: ticket.background_image || undefined,
+                    genres: ticket.genres?.length ? ticket.genres.slice(0, 8) : undefined,
+                    platformId: concreteId ?? undefined,
+                    platformName: openPlatforms ? undefined : t(`landing.plat_${plat}`),
+                  });
+                }}
+              >
+                {t("landing.take")}
+              </Link>
+              {exhausted ? (
+                <button type="button" className={styles.alt} onClick={widen}>
+                  {t("tonight.widen")}
+                </button>
+              ) : (
+                <button type="button" className={styles.alt} onClick={next}>
+                  <RefreshCw size={16} aria-hidden="true" />
+                  {t("landing.another")}
+                </button>
+              )}
+              <button type="button" className={styles.iconBtn} onClick={copyTicket} aria-label={t("landing.copy")} title={t("landing.copy")}>
+                {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
               </button>
-            ) : (
-              <button type="button" className={styles.alt} onClick={next}>
-                {t("landing.another")}
-              </button>
-            )}
-            <button type="button" className={styles.alt} onClick={copyTicket}>
-              {copied ? t("landing.copied") : t("landing.copy")}
-            </button>
-            <ShareTicket
-              gameName={ticket.name}
-              coverUrl={ticket.background_image || undefined}
-              minutes={time}
-              moodLabel={t(`landing.mood_${mood}`)}
-              platformLabel={openPlatforms ? t("landing.platform") : t(`landing.plat_${plat}`)}
-              sharePath={gamePath(ticket.id)}
-              mood={mood}
-            />
-            {exhausted ? <p className={styles.rules}>{t("tonight.thats_all")}</p> : null}
+              <ShareTicket
+                className={styles.share}
+                gameName={ticket.name}
+                coverUrl={ticket.background_image || undefined}
+                minutes={time}
+                moodLabel={t(`landing.mood_${mood}`)}
+                platformLabel={platformLabel}
+                sharePath={gamePath(ticket.id)}
+                mood={mood}
+              />
+            </div>
+            {copied ? (
+              <p className={styles.note} role="status">
+                {t("landing.copied")}
+              </p>
+            ) : null}
+            {exhausted ? <p className={styles.note}>{t("tonight.thats_all")}</p> : null}
           </div>
-        </div>
+        </article>
       )}
 
       {more.length > 0 ? (
-        <section className={styles.more}>
-          <h2 className={styles.moreTitle}>{t("landing.more")}</h2>
-          <div className={styles.moreRow}>
+        <section className={styles.more} aria-labelledby="home-more">
+          <h2 className={styles.moreTitle} id="home-more">
+            {t("landing.more")}
+          </h2>
+          <div className={styles.rail}>
             {more.map((game) => (
               <Link
                 key={game.id}
                 to={gamePath(game.id)}
-                className={styles.moreCard}
+                className={styles.poster}
                 onClick={() => track("game_open", { game_id: game.id, from: "ticket" })}
               >
-                <span>{game.name}</span>
-                <span>{lengthLabel(game)}</span>
+                <span className={styles.posterArt}>
+                  {game.background_image ? (
+                    <img src={game.background_image} alt="" loading="lazy" decoding="async" width={336} height={448} />
+                  ) : null}
+                </span>
+                <span className={styles.posterName}>{game.name}</span>
+                <span className={styles.posterMeta}>{lengthLabel(game)}</span>
               </Link>
             ))}
           </div>
         </section>
       ) : null}
 
-      <section className={styles.about}>
-        <h2 className={styles.moreTitle}>{t("common.catalog")}</h2>
+      <section className={styles.about} aria-labelledby="home-catalog">
+        <h2 className={styles.moreTitle} id="home-catalog">
+          {t("common.catalog")}
+        </h2>
         <div className={styles.paths}>
           <Link to={gamesPath()}>{t("common.games")}</Link>
           <Link to={platformsPath()}>{t("common.platforms")}</Link>
@@ -532,19 +547,10 @@ const HomePage = () => {
         </div>
       </section>
 
-      <section className={styles.about}>
-        <p>{t("landing.about_1")}</p>
-        <p>{t("landing.about_2")}</p>
-        <p>{t("landing.about_3")}</p>
-        <p className={styles.paths}>
-          <Link to={gamesPath()}>{t("common.catalog")}</Link>
-          <Link to={matchPath()}>{t("common.game_match")}</Link>
-          <Link to={searchPath()}>{t("common.find_game")}</Link>
-        </p>
-      </section>
-
-      <section className={styles.about}>
-        <h2 className={styles.moreTitle}>{t("landing.picks")}</h2>
+      <section className={styles.about} aria-labelledby="home-picks">
+        <h2 className={styles.moreTitle} id="home-picks">
+          {t("landing.picks")}
+        </h2>
         <div className={styles.paths}>
           {collectionsForLocale(locale).map((collection) => (
             <Link
@@ -558,7 +564,17 @@ const HomePage = () => {
         </div>
       </section>
 
-      <p className={styles.rules}>{t("landing.rules")}</p>
+      <section className={styles.text}>
+        <p>{t("landing.about_1")}</p>
+        <p>{t("landing.about_2")}</p>
+        <p>{t("landing.about_3")}</p>
+        <p className={styles.paths}>
+          <Link to={gamesPath()}>{t("common.catalog")}</Link>
+          <Link to={matchPath()}>{t("common.game_match")}</Link>
+          <Link to={searchPath()}>{t("common.find_game")}</Link>
+        </p>
+        <p className={styles.rules}>{t("landing.rules")}</p>
+      </section>
     </div>
   );
 };

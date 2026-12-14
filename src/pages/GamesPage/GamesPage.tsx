@@ -1,5 +1,5 @@
 // FILE: src/pages/GamesPage/GamesPage.tsx
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -15,6 +15,7 @@ import GameCard from "../../components/GameCard/GameCard";
 import GameCardSkeleton from "../../components/GameCard/GameCardSkeleton";
 import LoadingErrorMessage from "../../components/LoadingErrorMessage/LoadingErrorMessage";
 import GameFilters from "./components/GameFilters/GameFilters";
+import GameToolbar from "./components/GameFilters/GameToolbar";
 import PageMeta from "../../components/PageMeta/PageMeta";
 import JsonLd, { breadcrumbJsonLd, itemListJsonLd } from "../../components/JsonLd/JsonLd";
 import RawgCredit from "../../components/RawgCredit/RawgCredit";
@@ -47,6 +48,8 @@ const GamesPage: React.FC = () => {
   const { slug, page: pageParam } = useParams<{ slug?: string; page?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const english = i18n.language.startsWith("en");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [restored, setRestored] = useState(false);
 
   const filter = (searchParams.get("filter") as SortKey) || "popular";
   const pathPage = pageParam ? Number.parseInt(pageParam, 10) : Number.NaN;
@@ -176,6 +179,7 @@ const GamesPage: React.FC = () => {
         if (parsed.metacritic) newParams.metacritic = parsed.metacritic;
         if (Object.keys(newParams).length > 0) {
           setSearchParams(newParams);
+          setRestored(true);
         }
       }
     }
@@ -208,17 +212,6 @@ const GamesPage: React.FC = () => {
     const query = params.toString();
     return `${basePath}${query ? `?${query}` : ""}`;
   };
-
-  const hasAnyFilter = !!(
-    selectedYear ||
-    selectedYearTo ||
-    selectedGenreId ||
-    selectedPlatformId ||
-    selectedDeveloperId ||
-    selectedTagId ||
-    selectedPlaytime ||
-    selectedMetacritic
-  );
 
   const activeFilterCount =
     (selectedYear ? 1 : 0) +
@@ -268,36 +261,10 @@ const GamesPage: React.FC = () => {
         )}
         <div className={styles.headerRow}>
           <h1 className={styles.heading}>{heading}</h1>
-          {hasAnyFilter && (
-            <button className={styles.clearButton} onClick={handleClearFilters}>
-              {t("common.clear")}
-            </button>
-          )}
         </div>
 
-        <GameFilters
-          filter={filter}
-          setFilter={(next) => updateParams({ filter: next, page: 1 })}
-          selectedYear={selectedYear}
-          setSelectedYear={(year) => updateParams({ year, page: 1 })}
-          selectedYearTo={selectedYearTo}
-          setSelectedYearTo={(year) => updateParams({ yearTo: year, page: 1 })}
-          selectedGenreId={selectedGenreId}
-          setSelectedGenreId={(genre) => updateParams({ genre, page: 1 })}
-          selectedPlatformId={selectedPlatformId}
-          setSelectedPlatformId={(platform) => updateParams({ platform, page: 1 })}
-          selectedPlaytime={selectedPlaytime}
-          setSelectedPlaytime={(range) => updateParams({ playtime: range, page: 1 })}
-          selectedMetacritic={selectedMetacritic}
-          setSelectedMetacritic={(score) => updateParams({ metacritic: score, page: 1 })}
-          genres={genres}
-          platforms={platforms}
-          totalCount={resultCount}
-          activeFilterCount={activeFilterCount}
-        />
-
         {!slug && currentPage === 1 && (
-          <nav className={styles.directory} aria-label={t("landing.picks")}>
+          <nav className={styles.picks} aria-label={t("landing.picks")}>
             {collections.map((collection) => (
               <Link
                 key={collection.slug}
@@ -310,15 +277,63 @@ const GamesPage: React.FC = () => {
           </nav>
         )}
 
-        {resultCount !== undefined && (
-          <p className={styles.resultLine}>
-            {t("collection.found_line", {
-              count: resultCount.toLocaleString(i18n.language.startsWith("ru") ? "ru-RU" : "en-US"),
-              page: currentPage,
-              pages: resultPages,
-            })}
-          </p>
-        )}
+        <div className={styles.layout}>
+          <GameFilters
+            selectedYear={selectedYear}
+            setSelectedYear={(year) => updateParams({ year, page: 1 })}
+            selectedYearTo={selectedYearTo}
+            setSelectedYearTo={(year) => updateParams({ yearTo: year, page: 1 })}
+            selectedGenreId={selectedGenreId}
+            setSelectedGenreId={(genre) => updateParams({ genre, page: 1 })}
+            selectedPlatformId={selectedPlatformId}
+            setSelectedPlatformId={(platform) => updateParams({ platform, page: 1 })}
+            selectedPlaytime={selectedPlaytime}
+            setSelectedPlaytime={(range) => updateParams({ playtime: range, page: 1 })}
+            selectedMetacritic={selectedMetacritic}
+            setSelectedMetacritic={(score) => updateParams({ metacritic: score, page: 1 })}
+            genres={genres}
+            platforms={platforms}
+            totalCount={resultCount}
+            open={filtersOpen}
+            onClose={() => setFiltersOpen(false)}
+          />
+          <div className={styles.main}>
+        <GameToolbar
+          filter={filter}
+          setFilter={(next) => updateParams({ filter: next, page: 1 })}
+          selectedYear={selectedYear}
+          setSelectedYear={(year) => updateParams({ year, page: 1 })}
+          selectedYearTo={selectedYearTo}
+          setSelectedYearTo={(year) => updateParams({ yearTo: year, page: 1 })}
+          selectedGenreId={selectedGenreId}
+          setSelectedGenreId={(genre) => updateParams({ genre, page: 1 })}
+          selectedPlatformId={selectedPlatformId}
+          setSelectedPlatformId={(platform) => updateParams({ platform, page: 1 })}
+          selectedDeveloperId={selectedDeveloperId}
+          setSelectedDeveloperId={(developer) => updateParams({ developer, page: 1 })}
+          selectedTagId={selectedTagId}
+          setSelectedTagId={(tag) => updateParams({ tag, page: 1 })}
+          selectedPlaytime={selectedPlaytime}
+          setSelectedPlaytime={(range) => updateParams({ playtime: range, page: 1 })}
+          selectedMetacritic={selectedMetacritic}
+          setSelectedMetacritic={(score) => updateParams({ metacritic: score, page: 1 })}
+          genres={genres}
+          platforms={platforms}
+          countLine={
+            resultCount !== undefined
+              ? t("collection.found_line", {
+                  count: resultCount.toLocaleString(i18n.language.startsWith("ru") ? "ru-RU" : "en-US"),
+                  page: currentPage,
+                  pages: resultPages,
+                })
+              : undefined
+          }
+          activeFilterCount={activeFilterCount}
+          fixedGenre={slug}
+          restoredNote={restored}
+          onReset={handleClearFilters}
+          onOpenFilters={() => setFiltersOpen(true)}
+        />
 
         <LoadingErrorMessage
           loading={loading && games.length === 0}
@@ -375,6 +390,9 @@ const GamesPage: React.FC = () => {
             )}
           </div>
         )}
+
+          </div>
+        </div>
 
         <section className={styles.directory}>
           <h2>{t("common.genres")}</h2>

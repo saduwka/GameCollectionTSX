@@ -2,6 +2,7 @@
 import React, { useState, useRef, useContext, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SearchContext } from "../../context/SearchContext";
 import GameCard from "../../components/GameCard/GameCard";
@@ -85,13 +86,11 @@ const SearchPage: React.FC = () => {
       />
       <form className={styles.searchForm} onSubmit={handleSearch}>
         <div className={styles.inputWrapper}>
-          <svg className={styles.searchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
+          <Search className={styles.searchIcon} size={18} aria-hidden="true" />
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            aria-label={t('common.search_placeholder')}
             className={styles.searchInput}
             placeholder={t('common.search_placeholder')}
             value={inputValue}
@@ -99,7 +98,7 @@ const SearchPage: React.FC = () => {
           />
           {inputValue && (
             <button type="button" className={styles.clearButton} onClick={clearSearch} aria-label={t('search.clear_search')}>
-              ✕
+              <X size={18} aria-hidden="true" />
             </button>
           )}
         </div>
