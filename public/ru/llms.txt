@@ -19,7 +19,7 @@
 - [English llms.txt](https://gamecollection-ff71a.web.app/llms.txt)
 
 ## Данные
-Названия, обложки, жанры, платформы и оценки сообщества берутся из RAWG. Оценки показываются со шкалой.
+Названия, обложки, жанры, платформы и оценки сообщества берутся из IGDB. Оценки показываются со шкалой.
 
 ## Sitemap
 https://gamecollection-ff71a.web.app/sitemap-index.xml

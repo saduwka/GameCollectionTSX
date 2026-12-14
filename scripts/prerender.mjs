@@ -11,7 +11,7 @@ import { absoluteUrl, sitemapDocuments } from "./sitemap.mjs";
 import { stripShellSeo, validatePrerenderedHtml } from "./prerenderHtml.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CACHE_FILE = path.join(ROOT, "cache/rawg/urls.json");
+const CACHE_FILE = path.join(ROOT, "cache/catalog/urls.json");
 const DIST = path.join(ROOT, "dist");
 const PREVIEW_ORIGIN = "http://127.0.0.1:4173";
 
@@ -30,7 +30,8 @@ const STATIC_ROUTES_BARE = [
   ),
 ];
 // GAME_LIMIT is 300. Budget is per locale; do not silently drop the second locale.
-const GAME_BUDGET_MS = 9 * 60 * 1000;
+// A cold IGDB cache takes about 10 minutes for the English pages; the job limit is 60.
+const GAME_BUDGET_MS = 15 * 60 * 1000;
 
 const readProxyUrl = async () => {
   const fromProcess = process.env.RAWG_PROXY_URL?.trim() || process.env.VITE_RAWG_PROXY_URL?.trim();
@@ -48,7 +49,7 @@ const readProxyUrl = async () => {
 
 const rawg = async (proxyUrl, pathname) => {
   const response = await fetch(`${proxyUrl}${pathname}`);
-  if (!response.ok) throw new Error(`RAWG ${pathname} failed: ${response.status}`);
+  if (!response.ok) throw new Error(`catalog ${pathname} failed: ${response.status}`);
   return response.json();
 };
 
@@ -81,7 +82,9 @@ const pinCards = async (cards, proxyUrl) => {
   const byId = new Map(cards.map((card) => [card.id, card]));
   const missing = pinnedGameIds.filter((id) => !byId.has(id));
   if (missing.length) {
-    const details = await Promise.all(missing.map((id) => rawg(proxyUrl, `/games/${id}`).catch(() => null)));
+    // IGDB allows 4 requests a second, so the build asks for one page at a time.
+    const details = [];
+    for (const id of missing) details.push(await rawg(proxyUrl, `/games/${id}`).catch(() => null));
     for (const raw of details) {
       if (raw?.id) byId.set(raw.id, toCard(raw));
     }
@@ -92,7 +95,7 @@ const pinCards = async (cards, proxyUrl) => {
 };
 
 const loadRoutes = async () => {
-  const catalogFile = path.join(ROOT, "cache/rawg/catalog.json");
+  const catalogFile = path.join(ROOT, "cache/catalog/catalog.json");
   try {
     const cached = JSON.parse(await readFile(CACHE_FILE, "utf8"));
     const catalog = JSON.parse(await readFile(catalogFile, "utf8"));
@@ -113,9 +116,8 @@ const loadRoutes = async () => {
 
   const proxyUrl = await readProxyUrl();
   const gamePages = Array.from({ length: CATALOG_PAGES }, (_, index) => index + 1);
-  const lists = await Promise.all(
-    gamePages.map((page) => rawg(proxyUrl, `/games?ordering=-added&page_size=20&page=${page}`)),
-  );
+  const lists = [];
+  for (const page of gamePages) lists.push(await rawg(proxyUrl, `/games?ordering=-added&page_size=20&page=${page}`));
   const cards = await pinCards(lists.flatMap((page) => page.results ?? []).map(toCard), proxyUrl);
   const routes = {
     games: cards.map((game) => game.id),
