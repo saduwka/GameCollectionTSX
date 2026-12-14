@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { resetIgdbToken } from "../workers/rawg-proxy/src/igdb/client.ts";
 import { IGDB_ID_OFFSET, fromPublicId } from "../workers/rawg-proxy/src/igdb/catalog.ts";
-import { buildGamesQuery, handleGames, toRawgGame } from "../workers/rawg-proxy/src/igdb/games.ts";
+import { routeIgdb } from "../workers/rawg-proxy/src/igdb/router.ts";
+import { buildGamesQuery, handleGames, handleGenres, handlePlatform, handlePlatforms, toRawgGame } from "../workers/rawg-proxy/src/igdb/games.ts";
 
 const env = { IGDB_CLIENT_ID: "id", IGDB_CLIENT_SECRET: "secret" };
 const query = (qs: string) => buildGamesQuery(new URLSearchParams(qs), 1_800_000_000_000);
@@ -64,11 +65,13 @@ describe("igdb list handler", () => {
       if (url.includes("oauth2/token")) return Response.json({ access_token: "t", expires_in: 5_000_000 });
       assert.equal((init?.headers as Record<string, string>).Authorization, "Bearer t");
       if (url.endsWith("/games/count")) return Response.json({ count: 45 });
-      return Response.json([{ id: 7, name: "Seven" }]);
+      if (url.endsWith("/game_time_to_beats")) return Response.json([{ game_id: 7, normally: 36_000 }, { game_id: 8, normally: 9_000_000 }]);
+      return Response.json([{ id: 7, name: "Seven" }, { id: 8, name: "Eight" }]);
     }) as typeof fetch;
 
     const page = await handleGames(new URL("https://w.example/games?page=2&page_size=20"), env, fakeFetch);
     assert.equal(page.count, 45);
+    assert.deepEqual(page.results.map((game) => game.playtime), [10, 0]);
     assert.equal(page.next, "https://w.example/games?page=3&page_size=20");
     assert.equal(page.previous, "https://w.example/games?page=1&page_size=20");
     await handleGames(new URL("https://w.example/games"), env, fakeFetch);
@@ -84,5 +87,60 @@ describe("igdb list handler", () => {
     }) as typeof fetch;
     await assert.rejects(handleGames(new URL("https://w.example/games"), env, fakeFetch));
     assert.ok(hits >= 2);
+  });
+});
+
+describe("igdb static lists", () => {
+  it("lists genres and platforms with RAWG ids", () => {
+    assert.ok(handleGenres().results.some((genre) => genre.id === 4 && genre.slug === "action"));
+    assert.deepEqual(handlePlatforms("play").results.map((platform) => platform.id), [187, 18, 16]);
+    assert.equal(handlePlatform(7)?.name, "Nintendo Switch");
+    assert.equal(handlePlatform(99999), null);
+  });
+});
+
+describe("igdb game details", () => {
+  const game = {
+    id: 119133, name: "Elden Ring", summary: "Sum", storyline: "Story", screenshots: [{ image_id: "a" }, { image_id: "b" }],
+    websites: [{ url: "https://elden.example", type: 1 }, { url: "https://store.steampowered.com/app/1", type: 13 }, { url: "https://twitch.tv/x", type: 6 }, { url: "https://store.steampowered.com/app/2", type: 13 }],
+    involved_companies: [{ developer: true, publisher: false, company: { id: 1012, name: "FromSoftware" } }, { developer: false, publisher: true, company: { id: 248, name: "Bandai" } }],
+    dlcs: [{ id: 5, name: "Pack" }], expansions: [{ id: 6, name: "Erdtree", cover: { image_id: "c" } }],
+    collections: [{ games: [{ id: 119133, name: "Elden Ring" }, { id: 7, name: "Sequel" }] }],
+  };
+  const fakeFetch = (async (input: string | URL) =>
+    String(input).includes("oauth2/token")
+      ? Response.json({ access_token: "t", expires_in: 5_000_000 })
+      : Response.json([game])) as typeof fetch;
+  const id = 119133 + IGDB_ID_OFFSET;
+  const get = (sub?: string) => routeIgdb(new URL(`https://w.example/games/${id}${sub ? `/${sub}` : ""}`), env, fakeFetch);
+
+  beforeEach(() => resetIgdbToken());
+
+  it("maps the detail payload to what getGameDetails reads", async () => {
+    const { body } = (await get())! as { body: Record<string, any> };
+    assert.equal(body.description_raw, "Sum\n\nStory");
+    assert.equal(body.website, "https://elden.example");
+    assert.deepEqual(body.developers, [{ id: 1012, name: "FromSoftware" }]);
+    assert.deepEqual(body.publishers, [{ name: "Bandai" }]);
+    assert.match(body.background_image_additional, /t_1080p\/b\.jpg$/);
+  });
+
+  it("maps store links to RAWG store ids and drops other websites and duplicates", async () => {
+    const { body } = (await get("stores"))! as { body: { results: { store_id: number; url: string }[] } };
+    assert.deepEqual(body.results.map((entry) => [entry.store_id, entry.url]), [[1, "https://store.steampowered.com/app/1"]]);
+  });
+
+  it("lists additions and series, shifts their ids, and has no movies", async () => {
+    const additions = (await get("additions"))!.body as { results: { id: number; name: string }[] };
+    assert.deepEqual(additions.results.map((entry) => entry.name), ["Pack", "Erdtree"]);
+    assert.equal(additions.results[0].id, 5 + IGDB_ID_OFFSET);
+    const series = (await get("game-series"))!.body as { results: { name: string }[] };
+    assert.deepEqual(series.results.map((entry) => entry.name), ["Sequel"]);
+    assert.deepEqual(((await get("movies"))!.body as { results: unknown[] }).results, []);
+  });
+
+  it("answers 404 for a legacy RAWG id and an unknown sub-route", async () => {
+    assert.equal((await routeIgdb(new URL("https://w.example/games/3498"), env, fakeFetch))!.status, 404);
+    assert.equal((await get("reddit"))!.status, 404);
   });
 });
