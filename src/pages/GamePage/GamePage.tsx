@@ -317,11 +317,12 @@ const GamePage: React.FC = () => {
     }
   };
 
-  const allImages = Array.from(new Set([
-    gameDetails?.background_image,
+  const shots = Array.from(new Set([
     gameDetails?.background_image_additional,
     ...(gameDetails?.screenshots || [])
   ].filter(Boolean) as string[]));
+  // The cover already sits in the header; it joins the gallery only when there is nothing else.
+  const allImages = shots.length > 0 ? shots : ([gameDetails?.background_image].filter(Boolean) as string[]);
 
   const trailers = gameDetails?.trailers || [];
 
