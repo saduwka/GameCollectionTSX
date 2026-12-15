@@ -722,5 +722,47 @@
     "card": "Card",
     "board games": "Board games",
     "educational": "Educational"
+  },
+  "live": {
+    "title": "Fresh collections",
+    "empty": "No games for this collection yet. Check back later.",
+    "items": {
+      "my-platform": {
+        "title": "On your platform",
+        "hint": "Best of the last three years on the devices you picked."
+      },
+      "fresh": {
+        "title": "New releases",
+        "hint": "Out in the last four months, highest critic scores first."
+      },
+      "year-best": {
+        "title": "Best of the year",
+        "hint": "Highest rated games released in the last 12 months."
+      },
+      "coop": {
+        "title": "Play together",
+        "hint": "Co-op and local play, well rated over recent years."
+      },
+      "puzzle": {
+        "title": "Puzzles",
+        "hint": "Calm games you can leave half way."
+      },
+      "indie": {
+        "title": "Indie",
+        "hint": "Small games with high ratings from the last three years."
+      },
+      "open-world": {
+        "title": "Open worlds",
+        "hint": "Big worlds for many evenings."
+      },
+      "horror": {
+        "title": "Horror",
+        "hint": "Scary, but well rated."
+      },
+      "classics": {
+        "title": "Classics",
+        "hint": "Games before 2010 that critics still rate highly."
+      }
+    }
   }
 }

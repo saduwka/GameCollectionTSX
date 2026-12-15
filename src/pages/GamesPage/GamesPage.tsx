@@ -12,6 +12,7 @@ import { collectionPath, gamePath, gamesPagePath, gamesPath, genrePagePath, genr
 import { track } from "../../services/analytics/track";
 import { SITE_ORIGIN } from "../../site";
 import GameCard from "../../components/GameCard/GameCard";
+import LiveCollections from "../../components/LiveCollections/LiveCollections";
 import GameCardSkeleton from "../../components/GameCard/GameCardSkeleton";
 import LoadingErrorMessage from "../../components/LoadingErrorMessage/LoadingErrorMessage";
 import GameFilters from "./components/GameFilters/GameFilters";
@@ -262,6 +263,8 @@ const GamesPage: React.FC = () => {
         <div className={styles.headerRow}>
           <h1 className={styles.heading}>{heading}</h1>
         </div>
+
+        {!slug && currentPage === 1 && <LiveCollections from="games" />}
 
         {!slug && currentPage === 1 && (
           <nav className={styles.picks} aria-label={t("landing.picks")}>

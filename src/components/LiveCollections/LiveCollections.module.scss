@@ -1,0 +1,129 @@
+.live {
+  margin-top: 40px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 -2px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tab,
+.tabActive {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--faint);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ink);
+    border-color: var(--mute);
+  }
+}
+
+.tabActive {
+  border-color: rgba(200, 242, 90, 0.4);
+  background: var(--hot-dim);
+  color: var(--hot);
+  font-weight: 600;
+}
+
+.hint {
+  margin: 4px 0 14px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.rail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.poster {
+  flex: 0 0 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scroll-snap-align: start;
+  color: var(--ink);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ink);
+
+    img {
+      transform: scale(1.04);
+    }
+  }
+}
+
+.art {
+  display: block;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 8px;
+  border: 1px solid var(--faint);
+  border-radius: var(--r-m);
+  background: var(--paper-3);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.meta {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.skeleton {
+  flex: 0 0 168px;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-m);
+  background: var(--paper-3);
+  opacity: 0.6;
+}

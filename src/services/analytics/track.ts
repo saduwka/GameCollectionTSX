@@ -26,6 +26,7 @@ export type AnalyticsEvent =
   | "game_open"
   | "collection_open"
   | "match_open"
+  | "live_collection_open"
   | (string & Record<never, never>); // allow arbitrary strings for backwards compat
 
 const cleanParams = (params: EventParams) =>
