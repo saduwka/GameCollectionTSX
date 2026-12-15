@@ -6,7 +6,6 @@ import { BROAD_GENRES, primaryGenre } from "../games/primaryGenre";
 import { genreSlug } from "../../seo/labels";
 import type { SwipeRecord } from "../match/swipeStore";
 
-export const PICKS_AFTER_SWIPES = 10;
 export const RECOMMENDATION_STALE_TIME = 30 * 60 * 1000;
 
 const STATUS_WEIGHTS: Record<string, number> = {
