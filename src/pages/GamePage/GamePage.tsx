@@ -21,6 +21,7 @@ import { useComparison } from "../../context/ComparisonContext";
 
 import ImageModal from "../../components/ImageModal/ImageModal";
 import YouTubeSection from "../../components/YouTubeSection/YouTubeSection";
+import TrailerPlayer from "../../components/TrailerPlayer/TrailerPlayer";
 import GamePageSkeleton from "../../components/Skeleton/GamePageSkeleton";
 import PageMeta from "../../components/PageMeta/PageMeta";
 import JsonLd, { breadcrumbJsonLd, videoGameJsonLd } from "../../components/JsonLd/JsonLd";
@@ -136,10 +137,12 @@ const GamePage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [id]);
 
+  // Each search spends YouTube quota, so the videos load when a visitor asks for them.
+  const [showVideos, setShowVideos] = useState(false);
   const { data: youtubeMedia = { ost: [], reviews: [] }, isLoading: youtubeLoading } = useQuery({
     queryKey: ["youtube", gameDetails?.name, platformName, i18n.language],
     queryFn: () => getGameMedia(platformName ? `${gameDetails!.name} ${platformName}` : gameDetails!.name, i18n.language.startsWith('ru') ? 'ru' : 'en'),
-    enabled: !!gameDetails?.name,
+    enabled: showVideos && !!gameDetails?.name,
   });
 
   const { data: gameWiki, isLoading: loadingWiki } = useQuery({
@@ -764,6 +767,14 @@ const GamePage: React.FC = () => {
 
             </div>
 
+          {!showVideos ? (
+          <div className={styles.fold}>
+            <button type="button" className={styles.textButton} onClick={() => setShowVideos(true)}>
+              {t('game_page.details.show_videos')}
+            </button>
+          </div>
+          ) : (
+          <>
           {(youtubeLoading || youtubeMedia.ost.length > 0) && (
           <div className={styles.fold}>
           <YouTubeSection 
@@ -781,6 +792,8 @@ const GamePage: React.FC = () => {
             loading={youtubeLoading} 
           />
           </div>
+          )}
+          </>
           )}
           </div>
 
@@ -813,15 +826,11 @@ const GamePage: React.FC = () => {
               <div className={styles.trailersGallery}>
                 {(extraTrailers ? trailers : trailers.slice(0, 1)).map((src, index) => (
                   <div key={src} className={styles.trailerItem}>
-                    <video
-                      controls
-                      width="100%"
-                      poster={gameDetails.trailerPosters?.[index] || gameDetails.background_image}
-                      src={src}
+                    <TrailerPlayer
+                      videoId={src}
                       title={`${gameDetails.name} trailer ${index + 1}`}
-                    >
-                      {t('game_page.details.browser_unsupported')}
-                    </video>
+                      poster={gameDetails.trailerPosters?.[index] || gameDetails.background_image}
+                    />
                   </div>
                 ))}
               </div>

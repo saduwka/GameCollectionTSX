@@ -78,7 +78,7 @@
    ```bash
    npm run dev
    ```
-   Боевой адрес Worker (`https://playhub-rawg.<аккаунт>.workers.dev`) подставляется в `VITE_RAWG_PROXY_URL` после `npx wrangler login`, `npx wrangler secret put IGDB_CLIENT_ID`, `npx wrangler secret put IGDB_CLIENT_SECRET` и `npx wrangler deploy`. Правила Firestore выкладываются отдельно: `firebase deploy --only firestore:rules`.
+   Боевой адрес Worker (`https://playhub-rawg.<аккаунт>.workers.dev`) подставляется в `VITE_RAWG_PROXY_URL` после `npx wrangler login`, `npx wrangler secret put IGDB_CLIENT_ID`, `npx wrangler secret put IGDB_CLIENT_SECRET`, `npx wrangler secret put YOUTUBE_API_KEY` (обзоры и саундтреки на странице игры; ответы кэшируются на месяц) и `npx wrangler deploy`. Правила Firestore выкладываются отдельно: `firebase deploy --only firestore:rules`.
 
 5. **Выложите сайт с пререндером (локально):**
    ```bash
