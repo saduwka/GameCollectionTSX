@@ -15,12 +15,12 @@ import {
   STORAGE_KEY as SWIPES_KEY,
   type SwipeRecord,
 } from "../../services/match/swipeStore";
+import { PICKS_AFTER_LIKES, shouldShowPicks } from "../../services/match/picksGate";
 import { getGuestPicks, saveGuestPick } from "../../services/match/guestPickStore";
 import { rankFeed, getTopGenres } from "../../services/match/feedAlgorithm";
 import { addToCollection, addToCollectionIfMissing, getUserCollection } from "../../services/collection/collectionService";
 import { collectionKeys, invalidateUserLibrary } from "../../services/collection/queryKeys";
 import {
-  PICKS_AFTER_SWIPES,
   RECOMMENDATION_STALE_TIME,
   fetchScoredRecommendations,
 } from "../../services/recommendations/scoring";
@@ -202,7 +202,7 @@ const MatchPage = () => {
   const totalSwipes = swipes.length;
   const likeCount = swipes.filter((swipe) => swipe.action === "like").length;
   const currentTopGenres = getTopGenres(swipes, 3);
-  const showPicks = confirmed && totalSwipes >= PICKS_AFTER_SWIPES && !picksDismissed;
+  const showPicks = confirmed && shouldShowPicks(likeCount, totalSwipes) && !picksDismissed;
 
   const { data: picks = [], isLoading: picksLoading } = useQuery({
     queryKey: [
@@ -319,12 +319,12 @@ const MatchPage = () => {
         </div>
         <div className={styles.stats}>
           <div className={styles.stat}>
-            <span className={styles.statValue}>{t("match.progress", { current: showPicks ? PICKS_AFTER_SWIPES : totalSwipes % PICKS_AFTER_SWIPES, total: PICKS_AFTER_SWIPES })}</span>
-            <span className={styles.statLabel}>{t("match.swipes_label")}</span>
+            <span className={styles.statValue}>{t("match.progress", { current: Math.min(likeCount, PICKS_AFTER_LIKES), total: PICKS_AFTER_LIKES })}</span>
+            <span className={styles.statLabel}>{t("match.like")}</span>
           </div>
           <div className={styles.stat}>
-            <span className={styles.statValue}>{likeCount}</span>
-            <span className={styles.statLabel}>{t("match.like")}</span>
+            <span className={styles.statValue}>{totalSwipes}</span>
+            <span className={styles.statLabel}>{t("match.swipes_label")}</span>
           </div>
         </div>
       </header>

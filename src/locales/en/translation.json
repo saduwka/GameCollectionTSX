@@ -117,7 +117,7 @@
     "refreshing": "Refreshing...",
     "refresh_action": "↻ Refresh",
     "add_more_hint": "Add more games to your collection — recommendations will become more accurate",
-    "ranking_note": "Make 10 swipes and the list gets sharper.",
+    "ranking_note": "Like 10 games and the list gets sharper.",
     "reason": {
       "genre": "Genre: {{name}} — common among your likes",
       "platform": "Available on your platforms",

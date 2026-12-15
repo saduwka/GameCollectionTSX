@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { primaryGenre } from "../src/services/games/primaryGenre";
 import { genreSlug, localizedGenre } from "../src/seo/labels";
+import { shouldShowPicks } from "../src/services/match/picksGate";
 import { computeTasteProfile } from "../src/services/match/feedAlgorithm";
 
 describe("primary genre", () => {
@@ -36,5 +37,17 @@ describe("taste profile", () => {
       { gameId: 1, gameName: "A", action: "like", genres: ["Action", "Shooter"], tags: [], timestamp: 1 },
     ] as never);
     assert.ok(genreScores.Shooter > genreScores.Action);
+  });
+});
+
+describe("when picks appear", () => {
+  it("waits for ten likes, not ten swipes", () => {
+    assert.equal(shouldShowPicks(4, 10), false);
+    assert.equal(shouldShowPicks(10, 14), true);
+  });
+
+  it("still shows picks to someone who rejects nearly everything", () => {
+    assert.equal(shouldShowPicks(2, 29), false);
+    assert.equal(shouldShowPicks(2, 30), true);
   });
 });
