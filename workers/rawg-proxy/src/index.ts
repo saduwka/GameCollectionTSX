@@ -9,6 +9,7 @@ import {
 import { hasIgdb, routeIgdb, type IgdbResult } from "./igdb/router";
 import { handleTonightIntent } from "./tonight/handleIntent";
 import { handleTonight } from "./tonight/handleTonight";
+import { handleYoutube } from "./youtube/handleYoutube";
 
 export interface Env {
 	RAWG_API_KEY: string;
@@ -19,9 +20,10 @@ export interface Env {
 	LLM_BASE_URL?: string;
 	LLM_API_KEY?: string;
 	LLM_MODEL?: string;
+	YOUTUBE_API_KEY?: string;
 }
 
-const IGDB_CACHE_VERSION = "2";
+const IGDB_CACHE_VERSION = "3";
 
 const corsHeaders = (request: Request, allowedOrigins: string): Record<string, string> => {
 	const origin = request.headers.get("Origin") ?? "";
@@ -70,6 +72,9 @@ export default {
 
 		if (incoming.pathname === "/tonight") {
 			return withCors(await handleTonight(request, env, ctx), cors);
+		}
+		if (incoming.pathname === "/youtube/search") {
+			return withCors(await handleYoutube(request, env, ctx), cors);
 		}
 		if (!isAllowedPath(incoming.pathname)) return json({ error: "not_found" }, 404, cors);
 		if (hasIgdb(env)) {

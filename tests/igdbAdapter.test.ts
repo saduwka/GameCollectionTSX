@@ -180,7 +180,19 @@ describe("igdb game details", () => {
     assert.deepEqual(body.results.map((entry) => [entry.store_id, entry.url]), [[1, "https://store.steampowered.com/app/1"]]);
   });
 
-  it("lists additions and series, shifts their ids, and has no movies", async () => {
+  it("lists IGDB trailers as YouTube ids and drops malformed ones", async () => {
+    const withVideos = { ...game, videos: [{ video_id: "abc123XYZ_-", name: "Launch" }, { video_id: "no way", name: "bad" }] };
+    const fetchVideos = (async (input: string | URL) =>
+      String(input).includes("oauth2/token")
+        ? Response.json({ access_token: "t", expires_in: 5_000_000 })
+        : Response.json([withVideos])) as typeof fetch;
+    const { body } = (await routeIgdb(new URL(`https://w.example/games/${id}/movies`), env, fetchVideos))! as { body: { results: { video_id: string; preview: string }[] } };
+    assert.equal(body.results.length, 1);
+    assert.equal(body.results[0].video_id, "abc123XYZ_-");
+    assert.match(body.results[0].preview, /img\.youtube\.com\/vi\/abc123XYZ_-\/hqdefault\.jpg$/);
+  });
+
+  it("lists additions and series, shifts their ids, and has no movies without IGDB videos", async () => {
     const additions = (await get("additions"))!.body as { results: { id: number; name: string }[] };
     assert.deepEqual(additions.results.map((entry) => entry.name), ["Pack", "Erdtree"]);
     assert.equal(additions.results[0].id, 5 + IGDB_ID_OFFSET);

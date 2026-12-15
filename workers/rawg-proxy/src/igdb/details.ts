@@ -18,9 +18,10 @@ interface IgdbDetail extends IgdbGame {
   standalone_expansions?: Related[];
   collections?: { games?: Related[] }[];
   similar_games?: number[];
+  videos?: { video_id: string; name?: string }[];
 }
 
-const DETAIL_FIELDS = `${FIELDS},summary,storyline,websites.url,websites.type,involved_companies.developer,involved_companies.publisher,involved_companies.company.id,involved_companies.company.name,dlcs.name,dlcs.cover.image_id,expansions.name,expansions.cover.image_id,standalone_expansions.name,standalone_expansions.cover.image_id,collections.games.name,collections.games.cover.image_id,similar_games`;
+const DETAIL_FIELDS = `${FIELDS},summary,storyline,websites.url,websites.type,involved_companies.developer,involved_companies.publisher,involved_companies.company.id,involved_companies.company.name,dlcs.name,dlcs.cover.image_id,expansions.name,expansions.cover.image_id,standalone_expansions.name,standalone_expansions.cover.image_id,collections.games.name,collections.games.cover.image_id,similar_games,videos.video_id,videos.name`;
 
 const cover = (game: Related) => (game.cover ? `https://images.igdb.com/igdb/image/upload/t_1080p/${game.cover.image_id}.jpg` : "");
 const related = (game: Related) => ({ id: toPublicId(game.id), name: game.name, background_image: cover(game) });
@@ -81,8 +82,11 @@ export const handleDetail = async (publicId: number, sub: string | undefined, en
     }
     case "screenshots":
       return list((game.screenshots ?? []).map((shot, index) => ({ id: index + 1, image: `https://images.igdb.com/igdb/image/upload/t_1080p/${shot.image_id}.jpg` })));
-    case "movies": // IGDB only has YouTube ids and the app plays direct video files
-      return list([]);
+    case "movies": // IGDB lists YouTube ids; the app embeds them instead of playing files
+      return list((game.videos ?? [])
+        .filter((video) => /^[\w-]{6,20}$/.test(video.video_id))
+        .slice(0, 6)
+        .map((video, index) => ({ id: index + 1, name: video.name ?? "", video_id: video.video_id, preview: `https://img.youtube.com/vi/${video.video_id}/hqdefault.jpg` })));
     case "stores":
       return list(storeLinks(game));
     case "additions":
