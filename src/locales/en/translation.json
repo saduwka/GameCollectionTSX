@@ -42,7 +42,8 @@
     "catalog": "Catalog",
     "sort": "Sort",
     "image_unavailable": "image unavailable",
-    "loading_game": "Loading game"
+    "loading_game": "Loading game",
+    "match_short": "Taste"
   },
   "home": {
     "meta_description": "Gamevening picks one game for tonight by time, platform, and mood. Catalog, curated picks, and a personal shelf.",
@@ -153,7 +154,8 @@
     "add_wishlist": "Wishlist",
     "add_backlog": "Backlog",
     "saved_guest": "We'll add this to your collection after you sign in",
-    "pick_saved": "{{name}} saved"
+    "pick_saved": "{{name}} saved",
+    "keys_hint": "Keys work too: left arrow for Not mine, right arrow for Want."
   },
   "profile": {
     "title": "Profile",
@@ -424,7 +426,10 @@
     "len_long": "~{{count}} h, for a while",
     "rules": "We don't show a score without a scale. We don't call genre ranking artificial intelligence. A shelf is a time budget, not a debt. Game data comes from IGDB. No account until you choose to save a shelf.",
     "evening": "evening",
-    "rawg": "IGDB {{value}}"
+    "rawg": "IGDB {{value}}",
+    "match_promo_title": "Not sure what you want?",
+    "match_promo_body": "Swipe games: Want or Not mine. After 10 likes you get a list that fits your taste and your platforms.",
+    "match_promo_cta": "Find my taste"
   },
   "devices": {
     "popular": "Popular",

@@ -540,6 +540,20 @@ const HomePage = () => {
         </section>
       ) : null}
 
+      <aside className={styles.matchPromo} aria-labelledby="home-match">
+        <h2 className={styles.moreTitle} id="home-match">
+          {t("landing.match_promo_title")}
+        </h2>
+        <p>{t("landing.match_promo_body")}</p>
+        <Link
+          className={styles.go}
+          to={matchPath()}
+          onClick={() => track("match_open", { from: "home" })}
+        >
+          {t("landing.match_promo_cta")}
+        </Link>
+      </aside>
+
       <section className={styles.about} aria-labelledby="home-catalog">
         <h2 className={styles.moreTitle} id="home-catalog">
           {t("common.catalog")}

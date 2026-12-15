@@ -421,3 +421,14 @@
   justify-content: flex-start;
   margin-top: 24px;
 }
+
+.keysHint {
+  display: none;
+  margin: -12px 0 16px;
+  font-size: var(--fs-s);
+  color: var(--mute);
+
+  @media (hover: hover) and (pointer: fine) {
+    display: block;
+  }
+}
