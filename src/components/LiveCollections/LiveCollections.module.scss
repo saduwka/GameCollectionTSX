@@ -64,6 +64,8 @@
   padding-bottom: 6px;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
+  // The cut-off last card fades out so it reads as a scrollable row
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
 
   &::-webkit-scrollbar {
     display: none;
