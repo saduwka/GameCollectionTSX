@@ -54,10 +54,10 @@ describe("igdb game mapping", () => {
     assert.equal(game.playtime, 73);
   });
 
-  it("uses the screenshot as hero art only for the detail view", () => {
+  it("shows the cover and falls back to a screenshot only without one", () => {
     const raw = { id: 7, name: "X", slug: "x", cover: { image_id: "cover" }, screenshots: [{ image_id: "shot" }] };
-    assert.match(toRawgGame(raw, 0, "hero").background_image ?? "", /t_1080p\/shot\.jpg$/);
     assert.match(toRawgGame(raw, 0).background_image ?? "", /t_cover_big_2x\/cover\.jpg$/);
+    assert.match(toRawgGame({ ...raw, cover: undefined }, 0).background_image ?? "", /t_1080p\/shot\.jpg$/);
   });
 
   it("puts the most specific genre first", () => {
@@ -136,7 +136,7 @@ describe("igdb static lists", () => {
 
 describe("igdb game details", () => {
   const game = {
-    id: 119133, name: "Elden Ring", summary: "Sum", storyline: "Story", screenshots: [{ image_id: "a" }, { image_id: "b" }],
+    id: 119133, name: "Elden Ring", summary: "Sum", storyline: "Story", cover: { image_id: "cv" }, screenshots: [{ image_id: "a" }, { image_id: "b" }],
     websites: [{ url: "https://elden.example", type: 1 }, { url: "https://store.steampowered.com/app/1", type: 13 }, { url: "https://twitch.tv/x", type: 6 }, { url: "https://store.steampowered.com/app/2", type: 13 }],
     involved_companies: [{ developer: true, publisher: false, company: { id: 1012, name: "FromSoftware" } }, { developer: false, publisher: true, company: { id: 248, name: "Bandai" } }],
     dlcs: [{ id: 5, name: "Pack" }], expansions: [{ id: 6, name: "Erdtree", cover: { image_id: "c" } }],
@@ -172,6 +172,7 @@ describe("igdb game details", () => {
     assert.deepEqual(body.developers, [{ id: 1012, name: "FromSoftware" }]);
     assert.deepEqual(body.publishers, [{ name: "Bandai" }]);
     assert.match(body.background_image_additional, /t_1080p\/b\.jpg$/);
+    assert.match(String(body.background_image), /t_cover_big_2x\/cv\.jpg$/);
   });
 
   it("maps store links to RAWG store ids and drops other websites and duplicates", async () => {

@@ -120,8 +120,8 @@ const genreRank = (slug: string) => {
   return rank === -1 ? GENRE_PRIORITY.length : rank;
 };
 
-/** `card` shows the portrait cover, `hero` the widest artwork; a game page wants the second. */
-export const toRawgGame = (game: IgdbGame, playtimeHours = 0, view: "card" | "hero" = "card") => {
+/** Games show the portrait cover everywhere; a screenshot only stands in when IGDB has no cover. */
+export const toRawgGame = (game: IgdbGame, playtimeHours = 0) => {
   const genres = (["genres", "themes", "game_modes"] as const)
     .flatMap((field) => byField(field, game[field]))
     .sort((a, b) => genreRank(a.slug) - genreRank(b.slug))
@@ -131,14 +131,13 @@ export const toRawgGame = (game: IgdbGame, playtimeHours = 0, view: "card" | "he
     .map(([slug]) => ({ id: 0, slug, name: slug, language: "eng" }));
   const keywordTags = (game.keywords ?? []).slice(0, 40)
     .map((word) => ({ id: 0, slug: word.slug, name: word.name, language: "eng" }));
-  const hero = game.screenshots?.[0] ?? game.artworks?.[0] ?? game.cover;
-  const picture = view === "card" ? game.cover ?? hero : hero;
+  const picture = game.cover ?? game.screenshots?.[0] ?? game.artworks?.[0];
   return {
     id: toPublicId(game.id),
     slug: game.slug ?? "",
     name: game.name,
     released: game.first_release_date ? new Date(game.first_release_date * 1000).toISOString().slice(0, 10) : null,
-    background_image: image(picture?.image_id, view === "card" ? "cover_big_2x" : "1080p"),
+    background_image: image(picture?.image_id, game.cover ? "cover_big_2x" : "1080p"),
     // IGDB scores are 0-100; RAWG's rating is 0-5. IGDB has no Metacritic: aggregated_rating is the critic score.
     rating: Math.round(((game.total_rating ?? 0) / 20) * 100) / 100,
     ratings_count: game.total_rating_count ?? 0,
