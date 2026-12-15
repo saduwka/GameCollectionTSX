@@ -3,11 +3,14 @@
 // Reactive: learns from the last N swipes and biases toward liked genres/tags.
 
 import type { Game } from "../../types/game";
+import { BROAD_GENRES } from "../games/primaryGenre";
 import type { SwipeRecord } from "./swipeStore";
 
 const RECENT_SWIPES_WINDOW = 20;
 const LIKE_WEIGHT = 1.2;
 const DISLIKE_WEIGHT = -2.5; // dislike weighs more than like
+// Action and Adventure fit almost everything, so they count for less than Shooter or RPG
+const BROAD_GENRE_SHARE = 0.4;
 const RANDOM_NOISE = 0.1; // light noise for variety without drowning the signal
 
 export interface GenreScore {
@@ -26,7 +29,8 @@ export const computeTasteProfile = (swipes: SwipeRecord[]): {
   for (const swipe of recent) {
     const weight = swipe.action === "like" ? LIKE_WEIGHT : DISLIKE_WEIGHT;
     for (const g of swipe.genres) {
-      genreScores[g] = (genreScores[g] || 0) + weight;
+      const share = BROAD_GENRES.has(g.toLowerCase()) ? BROAD_GENRE_SHARE : 1;
+      genreScores[g] = (genreScores[g] || 0) + weight * share;
     }
     for (const t of swipe.tags) {
       tagScores[t] = (tagScores[t] || 0) + weight;

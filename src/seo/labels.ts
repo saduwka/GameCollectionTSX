@@ -5,11 +5,18 @@ import ru from "../locales/ru/translation.json";
 const bySlug = new Map(genres.map((genre) => [genre.slug, genre]));
 const byName = new Map(genres.map((genre) => [genre.en.toLowerCase(), genre]));
 
+const GENRES_EXTRA_RU = ru.genres_extra as Record<string, string>;
+
 export const localizedGenre = (name: string, english: boolean, slug?: string) => {
   const known = (slug && bySlug.get(slug)) || byName.get(name.toLowerCase());
-  if (!known) return english ? name : "";
+  if (!known) return english ? name : GENRES_EXTRA_RU[name.toLowerCase()] ?? "";
   return english ? known.en : known.ru;
 };
+
+/** Catalog slug for a genre name: "RPG" is role-playing-games-rpg, "Platformer" is platformer. */
+export const genreSlug = (name: string) =>
+  byName.get(name.toLowerCase())?.slug ??
+  name.toLowerCase().replace(/ /g, "-").replace(/[^a-z0-9-]/g, "");
 
 type TagDict = Record<string, string>;
 

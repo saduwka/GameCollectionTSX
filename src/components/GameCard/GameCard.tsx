@@ -14,7 +14,7 @@ import { useAuth } from "../../context/AuthContext";
 import ImageWithFallback from "../ImageWithFallback/ImageWithFallback";
 import IconButton from "../ui/IconButton";
 import StatusBadge from "../ui/StatusBadge";
-import { genreName } from "../../services/games/normalizeGame";
+import { primaryGenre } from "../../services/games/primaryGenre";
 import { localizedGenre } from "../../seo/labels";
 import styles from "./GameCard.module.scss";
 
@@ -172,7 +172,7 @@ const GameCard = ({ game, variant = "default", status, hideCompareButton = false
       <div className={styles.body}>
         <h3 className={styles.name}>{game.name}</h3>
         <p className={styles.meta}>
-          {[localizedGenre(genreName(game.genres?.[0]), i18n.language.startsWith("en")), year].filter(Boolean).join(" · ") || "—"}
+          {[localizedGenre(primaryGenre(game.genres), i18n.language.startsWith("en")), year].filter(Boolean).join(" · ") || "—"}
         </p>
       </div>
     </article>
