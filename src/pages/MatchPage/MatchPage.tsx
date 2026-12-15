@@ -451,6 +451,7 @@ const MatchPage = () => {
             </div>
           </div>
           <p className={styles.matchDescription}>{t("match.description")}</p>
+          <p className={styles.keysHint}>{t("match.keys_hint")}</p>
           {!user && totalSwipes >= 3 && (
             <div className={styles.guestHint}>
               <Link to={profilePath()}>{t("auth.login_google")}</Link>

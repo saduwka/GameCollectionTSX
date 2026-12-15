@@ -1,7 +1,7 @@
 import { useContext, type FormEvent } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LayoutGrid, Library, Search, Sun } from "lucide-react";
+import { Heart, LayoutGrid, Library, Search, Sun } from "lucide-react";
 import { SearchContext } from "../../context/SearchContext";
 import { useAuth } from "../../context/AuthContext";
 import LoginButton from "../LoginButton/LoginButton";
@@ -21,6 +21,7 @@ const AppHeader = () => {
   const links = [
     { to: paths.home, key: "common.today", tabKey: "common.today", icon: Sun, end: true, nofollow: false },
     { to: paths.games, key: "common.catalog", tabKey: "common.catalog", icon: LayoutGrid, end: false, nofollow: false },
+    { to: paths.match, key: "common.game_match", tabKey: "common.match_short", icon: Heart, end: false, nofollow: true },
     { to: paths.collection, key: "common.my_collection", tabKey: "common.collection_short", icon: Library, end: false, nofollow: true },
   ] as const;
 
