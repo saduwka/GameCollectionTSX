@@ -28,7 +28,13 @@ export const useMyDevices = () => {
     enabled: !!user,
   });
 
-  const storedIds = user ? (serverQuery.data ?? []) : guestDevices.map((device) => device.id);
+  // Stable between renders: a new array each time made `devices` new each time too, and the
+  // Match page copies `devices` into state in an effect, which looped forever once a device was chosen.
+  const serverIds = serverQuery.data;
+  const storedIds = useMemo(
+    () => (user ? (serverIds ?? []) : guestDevices.map((device) => device.id)),
+    [user, serverIds, guestDevices]
+  );
   const namedDevices = useMemo(
     () => namesForDeviceIds(storedIds),
     [storedIds]
