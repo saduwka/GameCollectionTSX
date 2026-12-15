@@ -13,6 +13,11 @@ export const localizedGenre = (name: string, english: boolean, slug?: string) =>
   return english ? known.en : known.ru;
 };
 
+/** Catalog slug for a genre name: "RPG" is role-playing-games-rpg, "Platformer" is platformer. */
+export const genreSlug = (name: string) =>
+  byName.get(name.toLowerCase())?.slug ??
+  name.toLowerCase().replace(/ /g, "-").replace(/[^a-z0-9-]/g, "");
+
 type TagDict = Record<string, string>;
 
 const TAGS_EN = en.tags as TagDict;

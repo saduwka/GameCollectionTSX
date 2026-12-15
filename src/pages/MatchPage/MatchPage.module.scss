@@ -392,3 +392,32 @@
     max-height: none;
   }
 }
+
+.setup {
+  background: var(--paper-2);
+  border: 1px solid var(--faint);
+  border-radius: var(--r-l);
+  padding: 24px 22px 22px;
+  margin-top: 8px;
+
+  .title {
+    margin-bottom: 8px;
+  }
+
+  .matchDescription {
+    margin-bottom: 20px;
+  }
+}
+
+.step {
+  margin: 0 0 10px;
+  font: 600 var(--fs-xs, 12px) var(--mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.setupActions {
+  justify-content: flex-start;
+  margin-top: 24px;
+}

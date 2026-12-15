@@ -32,7 +32,7 @@ import PageMeta from "../../components/PageMeta/PageMeta";
 import Ticket from "../../components/ui/Ticket";
 import Button from "../../components/ui/Button";
 import { useTranslation } from "react-i18next";
-import { localizedGenre } from "../../seo/labels";
+import { genreSlug, localizedGenre } from "../../seo/labels";
 import { primaryGenre } from "../../services/games/primaryGenre";
 import { toast } from "react-hot-toast";
 import type { Game } from "../../types/game";
@@ -76,7 +76,7 @@ const MatchPage = () => {
       if (genresForPool.length === 0) return [];
       const pages = await Promise.all(
         genresForPool.map((genre) =>
-          fetchGames(1, "-added", undefined, genre.toLowerCase().replace(/ /g, "-"), platformParam)
+          fetchGames(1, "-added", undefined, genreSlug(genre), platformParam)
         )
       );
       return pages.flatMap((page) => page.games).filter((game) => isSafeCandidate(game, { minRatings: MIN_RATINGS }));
@@ -280,17 +280,20 @@ const MatchPage = () => {
     return (
       <div className={styles.page}>
         <PageMeta title={t("match.devices_title")} description={t("match.devices_hint")} noindex />
-        <h1 className={styles.title}>{t("match.devices_title")}</h1>
-        <p className={styles.matchDescription}>{t("match.devices_hint")}</p>
-        <DevicePicker selected={draftDevices} onChange={setDraftDevices} />
-        <div className={styles.footerRow}>
-          <button type="button" className={styles.primaryBtn} onClick={() => confirmDevices(draftDevices)}>
-            {t("match.devices_continue")}
-          </button>
-          <button type="button" className={styles.ghostBtn} onClick={() => confirmDevices([])}>
-            {t("match.devices_skip")}
-          </button>
-        </div>
+        <section className={styles.setup}>
+          <p className={styles.step}>{t("match.devices_step")}</p>
+          <h1 className={styles.title}>{t("match.devices_title")}</h1>
+          <p className={styles.matchDescription}>{t("match.devices_hint")}</p>
+          <DevicePicker selected={draftDevices} onChange={setDraftDevices} />
+          <div className={`${styles.footerRow} ${styles.setupActions}`}>
+            <button type="button" className={styles.primaryBtn} onClick={() => confirmDevices(draftDevices)}>
+              {t("match.devices_continue")}
+            </button>
+            <button type="button" className={styles.ghostBtn} onClick={() => confirmDevices([])}>
+              {t("match.devices_skip")}
+            </button>
+          </div>
+        </section>
       </div>
     );
   }
@@ -411,6 +414,7 @@ const MatchPage = () => {
                       ref={setCardRef(game.id)}
                       stackIndex={idx}
                       onSwiped={handleSwiped}
+                      preferredPlatformIds={deviceIds}
                     />
                   </motion.div>
                 ))}

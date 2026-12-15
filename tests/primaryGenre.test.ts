@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { primaryGenre } from "../src/services/games/primaryGenre";
-import { localizedGenre } from "../src/seo/labels";
+import { genreSlug, localizedGenre } from "../src/seo/labels";
 import { computeTasteProfile } from "../src/services/match/feedAlgorithm";
 
 describe("primary genre", () => {
@@ -18,6 +18,15 @@ describe("primary genre", () => {
     assert.equal(localizedGenre("Racing", false), "Гонки");
     assert.equal(localizedGenre("Platformer", false), "Платформеры");
     assert.equal(localizedGenre("Platformer", true), "Platformer");
+  });
+});
+
+describe("genre slug", () => {
+  it("maps names to the slugs the catalog filters by", () => {
+    assert.equal(genreSlug("RPG"), "role-playing-games-rpg");
+    assert.equal(genreSlug("Shooter"), "shooter");
+    assert.equal(genreSlug("Platformer"), "platformer");
+    assert.equal(genreSlug("Board Games"), "board-games");
   });
 });
 

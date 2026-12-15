@@ -136,6 +136,7 @@
     "login_hint": "Log in to see your likes on all devices.",
     "dislike": "Dislike",
     "like": "Like",
+    "devices_step": "Step 1 of 2",
     "devices_title": "What do you play on?",
     "devices_hint": "Picks will match the platforms you choose.",
     "devices_continue": "Continue",

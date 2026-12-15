@@ -21,6 +21,8 @@ interface SwipeCardProps {
   onSwiped: (direction: "left" | "right", game: Game) => void;
   /** When true, the card ignores drag (e.g. cards under the top). */
   disabled?: boolean;
+  /** Platforms the player chose; they are listed first on the card. */
+  preferredPlatformIds?: number[];
 }
 
 /** Imperative API so the parent can fling the card (✕/♥ buttons). */
@@ -32,7 +34,7 @@ const SWIPE_THRESHOLD = 120; // px drag distance to count as a swipe
 const VELOCITY_THRESHOLD = 500; // px/s — a fast flick also counts
 
 const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ game, stackIndex, onSwiped, disabled = false }, ref) => {
+  ({ game, stackIndex, onSwiped, disabled = false, preferredPlatformIds = [] }, ref) => {
     const { i18n } = useTranslation();
     const genre = localizedGenre(primaryGenre(game.genres), i18n.language.startsWith("en"));
     const x = useMotionValue(0);
@@ -147,7 +149,10 @@ const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
           {genre && <p className={styles.description}>{genre}</p>}
           {game.platforms?.length > 0 && (
             <p className={styles.description}>
-              {game.platforms.slice(0, 3).map((item) => item.platform.name).join(", ")}
+              {[...game.platforms]
+                .sort((a, b) => Number(preferredPlatformIds.includes(b.platform.id)) - Number(preferredPlatformIds.includes(a.platform.id)))
+                .slice(0, 3)
+                .map((item) => item.platform.name).join(", ")}
             </p>
           )}
           {cleanDescription && (
