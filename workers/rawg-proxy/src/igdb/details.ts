@@ -69,7 +69,7 @@ export const handleDetail = async (publicId: number, sub: string | undefined, en
       return {
         status: 200,
         body: {
-          ...toRawgGame(game, hours.get(game.id), "hero"),
+          ...toRawgGame(game, hours.get(game.id)),
           description_raw: [game.summary, game.storyline].filter(Boolean).join("\n\n"),
           website: site,
           developers: pickCompanies(game, "developer").map(({ id, name }) => ({ id, name })),
