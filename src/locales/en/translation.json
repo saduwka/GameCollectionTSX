@@ -598,6 +598,8 @@
       "browser_unsupported": "Sorry, your browser doesn't support embedded videos.",
       "soundtracks": "Official Soundtracks",
       "reviews": "Game Reviews & Walkthroughs",
+      "show_videos": "Show reviews and soundtrack",
+      "play_trailer": "Play trailer",
       "dlcs": "DLCs & Additions",
       "series": "More from this series"
     },

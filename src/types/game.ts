@@ -54,6 +54,7 @@ export interface Game {
   website?: string | null;
   added?: number;
   screenshots: string[];
+  /** YouTube video ids. */
   trailers: string[];
   trailerPosters?: string[];
   stores: GameStore[];
@@ -114,10 +115,9 @@ export interface RawScreenshot {
 }
 
 export interface RawMovie {
+  video_id: string;
+  name?: string;
   preview?: string;
-  data: {
-    max: string;
-  };
 }
 
 export interface RawStore {
