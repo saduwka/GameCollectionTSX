@@ -32,13 +32,19 @@ import PageMeta from "../../components/PageMeta/PageMeta";
 import Ticket from "../../components/ui/Ticket";
 import Button from "../../components/ui/Button";
 import { useTranslation } from "react-i18next";
+import { localizedGenre } from "../../seo/labels";
+import { primaryGenre } from "../../services/games/primaryGenre";
 import { toast } from "react-hot-toast";
 import type { Game } from "../../types/game";
 import styles from "./MatchPage.module.scss";
 import { ArrowRight, Heart, X } from "lucide-react";
 
+const VISIBLE_PICKS = 6;
+
 const MatchPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const english = i18n.language.startsWith("en");
+  const genreLabel = (name: string) => localizedGenre(name, english) || name;
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { devices, deviceIds, confirm: confirmDevices, confirmed, isLoading: devicesLoading } = useMyDevices();
@@ -217,9 +223,9 @@ const MatchPage = () => {
     staleTime: RECOMMENDATION_STALE_TIME,
   });
 
-  const visiblePicks = picks.filter(
-    (game) => !savedPickIds.includes(game.id) && !excludeIds.has(game.id)
-  );
+  const visiblePicks = picks
+    .filter((game) => !savedPickIds.includes(game.id) && !excludeIds.has(game.id))
+    .slice(0, VISIBLE_PICKS);
 
   const handleSavePick = async (game: Game, status: "Wishlist" | "Backlog") => {
     try {
@@ -324,7 +330,7 @@ const MatchPage = () => {
         <div className={styles.tasteRow}>
           <span className={styles.tasteLabel}>{t("match.genres_label")}</span>
           {currentTopGenres.map((genre) => (
-            <span key={genre} className={styles.tasteChip}>{genre}</span>
+            <span key={genre} className={styles.tasteChip}>{genreLabel(genre)}</span>
           ))}
         </div>
       )}
@@ -339,8 +345,14 @@ const MatchPage = () => {
               compact={index > 0}
               kicker={index === 0 ? t("landing.ticket") : t("landing.another")}
               title={game.name}
-              meta={<span>{game.genres?.[0] || "—"}</span>}
-              why={t(`recommendations.reason.${game.reasonKey}`, game.reasonParams)}
+              cover={game.background_image}
+              meta={<span>{genreLabel(primaryGenre(game.genres)) || "—"}</span>}
+              why={t(`recommendations.reason.${game.reasonKey}`, {
+                ...game.reasonParams,
+                name: game.reasonKey === "genre" && game.reasonParams.name
+                  ? genreLabel(game.reasonParams.name)
+                  : game.reasonParams.name,
+              })}
               foot={
                 <Link to={gamePath(game.id)}>{t("landing.open")}</Link>
               }

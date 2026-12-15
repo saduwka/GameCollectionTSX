@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import type { Game } from "../../types/game";
 import { useTranslation } from "react-i18next";
-import { genreName } from "../../services/games/normalizeGame";
+import { primaryGenre } from "../../services/games/primaryGenre";
 import { localizedGenre } from "../../seo/labels";
 import styles from "./SwipeCard.module.scss";
 
@@ -34,7 +34,7 @@ const VELOCITY_THRESHOLD = 500; // px/s — a fast flick also counts
 const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(
   ({ game, stackIndex, onSwiped, disabled = false }, ref) => {
     const { i18n } = useTranslation();
-    const genre = localizedGenre(genreName(game.genres?.[0]), i18n.language.startsWith("en"));
+    const genre = localizedGenre(primaryGenre(game.genres), i18n.language.startsWith("en"));
     const x = useMotionValue(0);
     const rotate = useTransform(x, [-300, 300], [-18, 18]);
     const likeOpacity = useTransform(x, [0, 150], [0, 1]);

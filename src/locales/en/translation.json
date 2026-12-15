@@ -702,5 +702,17 @@
     "note_placeholder": "Add a note… (max 280 characters)",
     "save": "Save",
     "logged": "Session saved ✓"
+  },
+  "genres_extra": {
+    "platformer": "Platformer",
+    "racing": "Racing",
+    "fighting": "Fighting",
+    "sport": "Sport",
+    "sports": "Sports",
+    "family": "Family",
+    "massively multiplayer": "Massively Multiplayer",
+    "card": "Card",
+    "board games": "Board games",
+    "educational": "Educational"
   }
 }

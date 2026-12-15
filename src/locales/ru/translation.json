@@ -702,5 +702,17 @@
     "note_placeholder": "Заметка… (до 280 символов)",
     "save": "Сохранить",
     "logged": "Сессия сохранена ✓"
+  },
+  "genres_extra": {
+    "platformer": "Платформеры",
+    "racing": "Гонки",
+    "fighting": "Файтинги",
+    "sport": "Спорт",
+    "sports": "Спорт",
+    "family": "Семейные",
+    "massively multiplayer": "ММО",
+    "card": "Карточные",
+    "board games": "Настольные",
+    "educational": "Обучающие"
   }
 }

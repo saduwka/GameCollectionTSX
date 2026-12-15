@@ -5,6 +5,7 @@ interface TicketProps {
   kicker: string;
   aside?: string;
   title: string;
+  cover?: string;
   meta?: ReactNode;
   whyLabel?: string;
   why?: ReactNode;
@@ -14,7 +15,7 @@ interface TicketProps {
   heading?: "h1" | "h2" | "div";
 }
 
-const Ticket = ({ kicker, aside, title, meta, whyLabel, why, foot, compact, className, heading = "div" }: TicketProps) => {
+const Ticket = ({ kicker, aside, title, cover, meta, whyLabel, why, foot, compact, className, heading = "div" }: TicketProps) => {
   const TitleTag = heading;
   return (
   <article className={`${styles.ticket} ${compact ? styles.compact : ""} ${className ?? ""}`}>
@@ -22,8 +23,20 @@ const Ticket = ({ kicker, aside, title, meta, whyLabel, why, foot, compact, clas
       <span>{kicker}</span>
       {aside && <span>{aside}</span>}
     </div>
-    <TitleTag className={styles.title}>{title}</TitleTag>
-    {meta && <div className={styles.meta}>{meta}</div>}
+    {cover ? (
+      <div className={styles.withCover}>
+        <img className={styles.cover} src={cover} alt="" width={72} height={96} loading="lazy" />
+        <div>
+          <TitleTag className={styles.title}>{title}</TitleTag>
+          {meta && <div className={styles.meta}>{meta}</div>}
+        </div>
+      </div>
+    ) : (
+      <>
+        <TitleTag className={styles.title}>{title}</TitleTag>
+        {meta && <div className={styles.meta}>{meta}</div>}
+      </>
+    )}
     {why && (
       <p className={styles.why}>
         {whyLabel && <span className={styles.whyLabel}>{whyLabel}</span>}

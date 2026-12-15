@@ -2,6 +2,7 @@ import type { Game } from "../../types/game";
 import type { CollectedGame } from "../collection/collectionService";
 import { fetchGames } from "../games/fetchGames";
 import { isSafeCandidate, MIN_RATINGS } from "./safeCandidate";
+import { BROAD_GENRES, primaryGenre } from "../games/primaryGenre";
 import type { SwipeRecord } from "../match/swipeStore";
 
 export const PICKS_AFTER_SWIPES = 10;
@@ -107,7 +108,7 @@ export async function fetchScoredRecommendations(options: {
         if (!genreStats[slug]) {
           genreStats[slug] = { weight: 0, name: genreName, slug };
         }
-        genreStats[slug].weight += ratingWeight;
+        genreStats[slug].weight += BROAD_GENRES.has(slug) ? ratingWeight * 0.4 : ratingWeight;
       });
     });
 
@@ -140,8 +141,9 @@ export async function fetchScoredRecommendations(options: {
       return right - left;
     })[0];
 
-    if (favorite?.genres?.[0]) {
-      const data = await fetchGames(1, "-relevance", "", slugify(favorite.genres[0]), platformParam);
+    const favoriteGenre = primaryGenre(favorite?.genres);
+    if (favorite && favoriteGenre) {
+      const data = await fetchGames(1, "-relevance", "", slugify(favoriteGenre), platformParam);
       data.games.forEach((game, index) => {
         addCandidate(game, 1.5 * (1 - index * 0.03), "similar_to", { name: favorite.name });
       });
