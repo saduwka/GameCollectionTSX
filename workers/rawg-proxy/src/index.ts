@@ -21,6 +21,8 @@ export interface Env {
 	LLM_MODEL?: string;
 }
 
+const IGDB_CACHE_VERSION = "2";
+
 const corsHeaders = (request: Request, allowedOrigins: string): Record<string, string> => {
 	const origin = request.headers.get("Origin") ?? "";
 	const allowed = allowedOrigins.split(",").map((entry) => entry.trim()).includes(origin);
@@ -79,6 +81,8 @@ export default {
 				const value = incoming.searchParams.get(name);
 				if (value !== null) keyUrl.searchParams.set(name, value);
 			}
+			// Cached answers live a day per data centre. Bump this when the shape of an answer changes, so a deploy does not serve yesterday's copy.
+			keyUrl.searchParams.set("cache_version", IGDB_CACHE_VERSION);
 			const cacheKey = new Request(keyUrl.toString(), { method: "GET" });
 			const cached = await cache.match(cacheKey);
 			if (cached) return withCors(cached, cors);
