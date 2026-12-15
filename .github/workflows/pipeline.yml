@@ -1,11 +1,10 @@
 # Pull requests: check → test → build (fast, no deploy)
-# Push to main and manual runs: check → test → build_seo (prerender) → deploy_seo → smoke
+# Manual runs (Run workflow): check → test → build_seo (prerender) → deploy_seo → smoke
+# A push to main no longer deploys by itself.
 name: Pipeline
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
