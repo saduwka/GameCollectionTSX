@@ -93,8 +93,13 @@
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  max-height: 560px;
+  // On a short desktop window the card and the buttons must fit without scrolling
+  max-height: min(560px, calc(100dvh - 330px));
+  min-height: 360px;
   margin: 0 auto 24px;
+  // Card z-indexes stay inside the stage; otherwise a scrolled card paints over the sticky header
+  isolation: isolate;
+  z-index: 0;
 }
 
 .cardStack {
