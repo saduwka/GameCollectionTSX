@@ -295,7 +295,7 @@ export const rankTonight = (
 };
 
 export const poolCacheKey = (mood: Mood, platforms: number[]) =>
-  `tonight:pool:v1:${mood}:${[...platforms].sort((a, b) => a - b).join(",") || "all"}`;
+  `tonight:pool:v2:${mood}:${[...platforms].sort((a, b) => a - b).join(",") || "all"}`;
 
 const numbers = (value: string | null, limit: number) => {
   if (!value) return [] as number[];
