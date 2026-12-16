@@ -429,7 +429,8 @@
     "rawg": "IGDB {{value}}",
     "match_promo_title": "Not sure what you want?",
     "match_promo_body": "Swipe games: Want or Not mine. After 10 likes you get a list that fits your taste and your platforms.",
-    "match_promo_cta": "Find my taste"
+    "match_promo_cta": "Find my taste",
+    "tune": "Tune it: time · platform · mood"
   },
   "devices": {
     "popular": "Popular",
