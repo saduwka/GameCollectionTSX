@@ -28,6 +28,7 @@ import { useMyDevices } from "../../hooks/useMyDevices";
 import { savePendingTicket } from "../../services/plays/pendingTicket";
 import TicketFollowUp from "../../components/TicketFollowUp/TicketFollowUp";
 import ShareTicket from "../../components/ShareTicket/ShareTicket";
+import LiveCollections from "../../components/LiveCollections/LiveCollections";
 import BoardingPass from "./BoardingPass";
 import styles from "./HomePage.module.scss";
 
@@ -568,6 +569,8 @@ const HomePage = () => {
           ))}
         </div>
       </section>
+
+      <LiveCollections from="home" />
 
       <section className={styles.about} aria-labelledby="home-picks">
         <h2 className={styles.moreTitle} id="home-picks">
