@@ -28,6 +28,8 @@ import { useMyDevices } from "../../hooks/useMyDevices";
 import { savePendingTicket } from "../../services/plays/pendingTicket";
 import TicketFollowUp from "../../components/TicketFollowUp/TicketFollowUp";
 import ShareTicket from "../../components/ShareTicket/ShareTicket";
+import { isCampaignVisit } from "../../services/recommendations/campaignVisit";
+import { SEED_TICKETS, seedStart } from "../../data/seedTickets";
 import LiveCollections from "../../components/LiveCollections/LiveCollections";
 import BoardingPass from "./BoardingPass";
 import styles from "./HomePage.module.scss";
@@ -85,6 +87,12 @@ const HomePage = () => {
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [seen, setSeen] = useState<number[]>(() => readSeen());
+  // A visit from a post gets a bundled ticket at once and the form folded away; the catalog loads behind it.
+  const [campaign] = useState(() => isCampaignVisit(window.location.search));
+  const [seedActive, setSeedActive] = useState(campaign);
+  const [seedStep, setSeedStep] = useState(0);
+  const [seedShown, setSeedShown] = useState<number[]>([]);
+  const [tuneOpen, setTuneOpen] = useState(!campaign);
 
   const applyIntentPlatforms = (ids: number[]) => {
     const nextPlat = platFromPlatformIds(ids);
@@ -168,20 +176,31 @@ const HomePage = () => {
     if (!concreteId) return list;
     return { ...list, games: gamesOnPlatform(list.games, concreteId) };
   }, [tonight.data, collection, mood, time, platforms, concreteId]);
-  const ticket = composed.games[index];
+  const seedTicket = seedActive ? SEED_TICKETS[(seedStart() + seedStep) % SEED_TICKETS.length] : undefined;
+  const games = useMemo(
+    () => (seedShown.length ? composed.games.filter((game) => !seedShown.includes(game.id)) : composed.games),
+    [composed.games, seedShown],
+  );
+  const ticket = seedTicket ?? games[index];
   const shelfGame = ticket ? collection.find((game) => game.id === ticket.id) : undefined;
 
+  const lastSeedTracked = useRef<number | null>(null);
   useEffect(() => {
     if (!ticket) return;
     markSeen(ticket.id);
+    if (seedTicket) {
+      if (lastSeedTracked.current === seedTicket.id) return;
+      lastSeedTracked.current = seedTicket.id;
+    }
     track("ticket_shown", {
       game_id: ticket.id,
       time,
       mood,
       platform_id: openPlatforms ? 0 : PLATFORMS[plat][0],
-      source: composed.fromShelf ? "backlog" : "tonight",
+      source: seedTicket ? "seed" : composed.fromShelf ? "backlog" : "tonight",
+      entry: campaign ? "campaign" : "organic",
     });
-  }, [ticket, time, mood, plat, openPlatforms, composed.fromShelf]);
+  }, [ticket, time, mood, plat, openPlatforms, composed.fromShelf, seedTicket, campaign]);
 
   const hour = now.getHours();
   const minute = now.getMinutes();
@@ -233,7 +252,19 @@ const HomePage = () => {
 
   const next = () => {
     if (ticket) track("ticket_next", { game_id: ticket.id });
-    if (index + 1 >= composed.games.length) {
+    if (seedTicket) {
+      const shown = [...seedShown, seedTicket.id];
+      setSeedShown(shown);
+      // Walk the bundled tickets while the catalog is still loading; hand over once it has answered.
+      if (tonight.data || seedStep + 1 >= SEED_TICKETS.length) {
+        setSeedActive(false);
+        setIndex(0);
+      } else {
+        setSeedStep((value) => value + 1);
+      }
+      return;
+    }
+    if (index + 1 >= games.length) {
       setExhausted(true);
       return;
     }
@@ -262,167 +293,15 @@ const HomePage = () => {
 
   const lines = ticket ? why(ticket) : [];
   const months = monthsOnShelf(shelfGame?.addedAt);
-  const more = composed.games.slice(index + 1, index + 6);
+  const more = seedTicket ? [] : games.slice(index + 1, index + 6);
 
   const platformLabel = openPlatforms ? t("landing.platform") : t(`landing.plat_${plat}`);
 
-  return (
-    <div className={styles.page} data-seo-ready="true">
-      <PageMeta title={t("landing.title")} description={t("landing.meta")} exactTitle />
-      <JsonLd data={websiteJsonLd()} />
-
-      <section className={styles.hero}>
-        <p className={styles.nowline}>
-          <i className={styles.dot} aria-hidden="true" />
-          <span className={styles.clock}>{clock}</span>
-          <span>
-            {hour >= 18 && !late
-              ? t("landing.left", { hours: Math.floor(leftMinutes / 60), minutes: leftMinutes % 60 })
-              : clockNote}
-          </span>
-        </p>
-        <h1 className={styles.title}>{t("landing.question")}</h1>
-      </section>
-
-      <TicketFollowUp />
-
-      <section className={styles.picker}>
-        <div className={styles.group} role="group" aria-labelledby="pick-time">
-          <span className={styles.key} id="pick-time">
-            {t("landing.time")}
-          </span>
-          <div className={styles.opts}>
-            {TIMES.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={styles.opt}
-                aria-pressed={time === value}
-                onClick={() => {
-                  setTime(value);
-                  track("ticket_time_select", { value });
-                }}
-              >
-                {t(`landing.time_${value}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.group} role="group" aria-labelledby="pick-plat">
-          <span className={styles.key} id="pick-plat">
-            {t("landing.platform")}
-          </span>
-          <div className={styles.opts}>
-            {PLATS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={styles.opt}
-                aria-pressed={!openPlatforms && plat === value}
-                onClick={() => {
-                  setOpenPlatforms(false);
-                  setPlat(value);
-                  setOtherModel(false);
-                  const next = FAMILY_MODELS[value]?.[0]?.id ?? (value === "deck" ? null : PLATFORMS[value][0]);
-                  setModelId(next);
-                  if (next) {
-                    track("ticket_platform_select", { platform_id: next });
-                    void save([{ id: next, name: t(`landing.plat_${value}`) }]);
-                  }
-                }}
-              >
-                {t(`landing.plat_${value}`)}
-              </button>
-            ))}
-          </div>
-          {models.length > 1 && (
-            <div className={styles.opts} role="group" aria-label={t("landing.model")}>
-              {models.map((model) => (
-                <button
-                  key={model.id}
-                  type="button"
-                  className={styles.opt}
-                  aria-pressed={!otherModel && concreteId === model.id}
-                  onClick={() => {
-                    setOtherModel(false);
-                    setModelId(model.id);
-                    track("ticket_platform_select", { platform_id: model.id });
-                    void save([{ id: model.id, name: t(`landing.model_${model.key}`) }]);
-                  }}
-                >
-                  {t(`landing.model_${model.key}`)}
-                </button>
-              ))}
-              <button type="button" className={styles.opt} aria-pressed={otherModel} onClick={() => setOtherModel(true)}>
-                {t("landing.model_other")}
-              </button>
-            </div>
-          )}
-          {plat === "deck" && <p className={styles.note}>{t("landing.deck_check")}</p>}
-        </div>
-
-        <div className={styles.group} role="group" aria-labelledby="pick-mood">
-          <span className={styles.key} id="pick-mood">
-            {t("landing.mood")}
-          </span>
-          <div className={styles.opts}>
-            {MOODS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={styles.opt}
-                aria-pressed={mood === value}
-                onClick={() => {
-                  setMood(value);
-                  track("ticket_mood_select", { value });
-                }}
-              >
-                {t(`landing.mood_${value}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <form
-          className={styles.phrase}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void submitPhrase();
-          }}
-        >
-          <label className={styles.key} htmlFor="pick-phrase">
-            {t("landing.phrase")}
-          </label>
-          <div className={styles.phraseRow}>
-            <input
-              id="pick-phrase"
-              className={styles.phraseInput}
-              value={phrase}
-              onChange={(event) => {
-                setPhrase(event.target.value);
-                if (phraseError) setPhraseError(false);
-              }}
-              placeholder={t("landing.phrase_placeholder")}
-              maxLength={280}
-              disabled={phrasePending}
-            />
-            <button type="submit" className={styles.phraseGo} disabled={phrasePending || !phrase.trim()}>
-              {phrasePending ? t("landing.phrase_pending") : t("landing.phrase_submit")}
-            </button>
-          </div>
-          {phraseError ? <p className={styles.phraseError}>{t("landing.phrase_error")}</p> : null}
-        </form>
-        {(collection.length > 0 || getAllSwipes().some((swipe) => swipe.action === "like")) && (
-          <p className={styles.note}>
-            <Link to={mePath()}>{t("landing.more_for_you")}</Link>
-          </p>
-        )}
-      </section>
-
-      {tonight.isError ? (
+  const ticketBlock = (
+    <>
+      {tonight.isError && !seedTicket ? (
         <ErrorState onRetry={() => tonight.refetch()} />
-      ) : tonight.isLoading ? (
+      ) : tonight.isLoading && !seedTicket ? (
         <BoardingPass />
       ) : !ticket ? (
         <p className={styles.empty}>{t("landing.empty_why")}</p>
@@ -430,7 +309,7 @@ const HomePage = () => {
         <article className={styles.ticket}>
           <div className={styles.art}>
             {ticket.background_image ? (
-              <img src={ticket.background_image} alt="" width={640} height={480} decoding="async" />
+              <img src={ticket.background_image} alt="" width={640} height={480} decoding="async" fetchPriority="high" />
             ) : null}
           </div>
           <div className={styles.body}>
@@ -514,6 +393,182 @@ const HomePage = () => {
           </div>
         </article>
       )}
+    </>
+  );
+
+  return (
+    <div className={`${styles.page} ${campaign ? styles.campaign : ""}`} data-seo-ready="true">
+      <PageMeta title={t("landing.title")} description={t("landing.meta")} exactTitle />
+      <JsonLd data={websiteJsonLd()} />
+
+      <section className={styles.hero}>
+        <p className={styles.nowline} hidden={campaign}>
+          <i className={styles.dot} aria-hidden="true" />
+          <span className={styles.clock}>{clock}</span>
+          <span>
+            {hour >= 18 && !late
+              ? t("landing.left", { hours: Math.floor(leftMinutes / 60), minutes: leftMinutes % 60 })
+              : clockNote}
+          </span>
+        </p>
+        <h1 className={styles.title}>{t("landing.question")}</h1>
+      </section>
+
+      <TicketFollowUp />
+
+      {campaign && ticketBlock}
+
+      {campaign && !tuneOpen && (
+        <button
+          type="button"
+          className={styles.tune}
+          onClick={() => {
+            setTuneOpen(true);
+            setSeedActive(false);
+            track("ticket_tune_open", { entry: "campaign" });
+          }}
+        >
+          {t("landing.tune")}
+        </button>
+      )}
+
+      {tuneOpen && (
+        <section className={styles.picker}>
+          <div className={styles.group} role="group" aria-labelledby="pick-time">
+            <span className={styles.key} id="pick-time">
+              {t("landing.time")}
+            </span>
+            <div className={styles.opts}>
+              {TIMES.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={styles.opt}
+                  aria-pressed={time === value}
+                  onClick={() => {
+                    setTime(value);
+                    track("ticket_time_select", { value });
+                  }}
+                >
+                  {t(`landing.time_${value}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.group} role="group" aria-labelledby="pick-plat">
+            <span className={styles.key} id="pick-plat">
+              {t("landing.platform")}
+            </span>
+            <div className={styles.opts}>
+              {PLATS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={styles.opt}
+                  aria-pressed={!openPlatforms && plat === value}
+                  onClick={() => {
+                    setOpenPlatforms(false);
+                    setPlat(value);
+                    setOtherModel(false);
+                    const next = FAMILY_MODELS[value]?.[0]?.id ?? (value === "deck" ? null : PLATFORMS[value][0]);
+                    setModelId(next);
+                    if (next) {
+                      track("ticket_platform_select", { platform_id: next });
+                      void save([{ id: next, name: t(`landing.plat_${value}`) }]);
+                    }
+                  }}
+                >
+                  {t(`landing.plat_${value}`)}
+                </button>
+              ))}
+            </div>
+            {models.length > 1 && (
+              <div className={styles.opts} role="group" aria-label={t("landing.model")}>
+                {models.map((model) => (
+                  <button
+                    key={model.id}
+                    type="button"
+                    className={styles.opt}
+                    aria-pressed={!otherModel && concreteId === model.id}
+                    onClick={() => {
+                      setOtherModel(false);
+                      setModelId(model.id);
+                      track("ticket_platform_select", { platform_id: model.id });
+                      void save([{ id: model.id, name: t(`landing.model_${model.key}`) }]);
+                    }}
+                  >
+                    {t(`landing.model_${model.key}`)}
+                  </button>
+                ))}
+                <button type="button" className={styles.opt} aria-pressed={otherModel} onClick={() => setOtherModel(true)}>
+                  {t("landing.model_other")}
+                </button>
+              </div>
+            )}
+            {plat === "deck" && <p className={styles.note}>{t("landing.deck_check")}</p>}
+          </div>
+
+          <div className={styles.group} role="group" aria-labelledby="pick-mood">
+            <span className={styles.key} id="pick-mood">
+              {t("landing.mood")}
+            </span>
+            <div className={styles.opts}>
+              {MOODS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={styles.opt}
+                  aria-pressed={mood === value}
+                  onClick={() => {
+                    setMood(value);
+                    track("ticket_mood_select", { value });
+                  }}
+                >
+                  {t(`landing.mood_${value}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <form
+            className={styles.phrase}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submitPhrase();
+            }}
+          >
+            <label className={styles.key} htmlFor="pick-phrase">
+              {t("landing.phrase")}
+            </label>
+            <div className={styles.phraseRow}>
+              <input
+                id="pick-phrase"
+                className={styles.phraseInput}
+                value={phrase}
+                onChange={(event) => {
+                  setPhrase(event.target.value);
+                  if (phraseError) setPhraseError(false);
+                }}
+                placeholder={t("landing.phrase_placeholder")}
+                maxLength={280}
+                disabled={phrasePending}
+              />
+              <button type="submit" className={styles.phraseGo} disabled={phrasePending || !phrase.trim()}>
+                {phrasePending ? t("landing.phrase_pending") : t("landing.phrase_submit")}
+              </button>
+            </div>
+            {phraseError ? <p className={styles.phraseError}>{t("landing.phrase_error")}</p> : null}
+          </form>
+          {(collection.length > 0 || getAllSwipes().some((swipe) => swipe.action === "like")) && (
+            <p className={styles.note}>
+              <Link to={mePath()}>{t("landing.more_for_you")}</Link>
+            </p>
+          )}
+        </section>
+      )}
+
+      {!campaign && ticketBlock}
 
       {more.length > 0 ? (
         <section className={styles.more} aria-labelledby="home-more">

@@ -631,3 +631,62 @@
     line-height: 1.5;
   }
 }
+
+/* visit from a post: the ticket comes first, the form folds under one button */
+.tune {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 18px;
+  border: 1px dashed var(--faint-2);
+  border-radius: var(--r-s);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ink);
+    border-color: var(--dim);
+  }
+}
+
+.campaign {
+  .nowline {
+    display: none;
+  }
+
+  .hero {
+    margin-bottom: 0;
+  }
+
+  .title {
+    font-size: clamp(24px, 4vw, 40px);
+  }
+
+  .ticket {
+    margin-top: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .art {
+      aspect-ratio: 2 / 1;
+    }
+
+    .body {
+      gap: 10px;
+      padding: 14px 16px;
+    }
+
+    .why {
+      padding-top: 10px;
+    }
+
+    .whyLabel,
+    .whyLine ~ .whyLine {
+      display: none;
+    }
+  }
+}

@@ -5,7 +5,18 @@ type Ym = (...args: unknown[]) => void;
 
 const YM_COUNTER_ID = 115081797;
 /** GA4 events that are also Yandex Metrika goals. */
-const YM_GOALS = new Set<string>(["ticket_shown", "game_open", "store_click", "collection_add"]);
+const YM_GOALS = new Set<string>([
+  "ticket_shown",
+  "ticket_accept",
+  "ticket_next",
+  "game_open",
+  "store_click",
+  "collection_add",
+  "match_open",
+  "live_collection_open",
+]);
+/** Metrika goal names that differ from the GA4 event name. */
+const YM_GOAL_NAMES: Record<string, string> = { ticket_next: "ticket_reroll" };
 
 /** Typed event names used across the app. */
 export type AnalyticsEvent =
@@ -37,7 +48,7 @@ export const track = (name: AnalyticsEvent, params: EventParams = {}) => {
   const gtag = (globalThis as { gtag?: Gtag }).gtag;
   if (typeof gtag === "function") gtag("event", name, clean);
   const ym = (globalThis as { ym?: Ym }).ym;
-  if (typeof ym === "function" && YM_GOALS.has(name)) ym(YM_COUNTER_ID, "reachGoal", name, clean);
+  if (typeof ym === "function" && YM_GOALS.has(name)) ym(YM_COUNTER_ID, "reachGoal", YM_GOAL_NAMES[name] ?? name, clean);
 };
 
 /** Route change in the SPA. The first page is counted by the counter's own init, so it is not sent again. */
