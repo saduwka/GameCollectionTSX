@@ -220,6 +220,9 @@ try {
     }
     const page = await contexts[locale].newPage();
     try {
+      await page.addInitScript(() => {
+        window.__PRERENDER__ = true;
+      });
       await page.goto(`${PREVIEW_ORIGIN}${route}`, { waitUntil: "domcontentloaded", timeout: 45000 });
       await page.waitForSelector('[data-seo-ready="true"]', { timeout: 45000 });
       await page.waitForSelector(`html[data-seo-applied="${absoluteUrl(route)}"]`, { timeout: 10000 });

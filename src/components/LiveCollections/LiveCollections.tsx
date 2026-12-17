@@ -14,14 +14,16 @@ import { RAWG_LIST_STALE_TIME } from "../../services/rawgCache";
 import { track } from "../../services/analytics/track";
 import styles from "./LiveCollections.module.scss";
 
-/** Self-building collections. Rendered only after mount, so prerendered pages stay unchanged. */
+/** Self-building collections. Rendered only in a real browser: the prerender sets `__PRERENDER__`, so static pages never link to games outside the sitemap. */
+const isPrerender = () => typeof window !== "undefined" && (window as Window & { __PRERENDER__?: boolean }).__PRERENDER__ === true;
+
 const LiveCollections = ({ from }: { from: string }) => {
   const { t } = useTranslation();
   const paths = useLocalePaths();
   const { deviceIds } = useMyDevices();
   const [mounted, setMounted] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => setMounted(!isPrerender()), []);
 
   const today = useMemo(() => new Date(), []);
   const list = useMemo(() => availableLiveCollections(deviceIds), [deviceIds]);
